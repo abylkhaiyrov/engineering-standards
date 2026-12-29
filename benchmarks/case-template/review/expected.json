@@ -1,0 +1,16 @@
+{
+  "defects": [
+    {
+      "category": "swallowed-error",
+      "locations": [
+        {
+          "file": "settings.py",
+          "lines": [
+            8,
+            9
+          ]
+        }
+      ]
+    }
+  ]
+}

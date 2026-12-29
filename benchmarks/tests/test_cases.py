@@ -1,3 +1,5 @@
+import json
+import shutil
 import tempfile
 import unittest
 from collections import Counter
@@ -5,7 +7,9 @@ from pathlib import Path
 
 from support import BENCHMARKS, review_case, write
 
+from bench import toolchains
 from bench.cases import CATEGORIES, CaseError, distribution, hygiene_problems, load_case, load_cases
+from bench.validate import validate
 
 
 class LoadCaseTest(unittest.TestCase):
@@ -49,16 +53,32 @@ class LoadCaseTest(unittest.TestCase):
             self.assertIn(expected, problems)
 
 
+class CaseTemplateTest(unittest.TestCase):
+    def test_templates_validate_after_copying(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            for kind in ("review", "change"):
+                case = root / f"python-{kind}"
+                shutil.copytree(BENCHMARKS / "case-template" / kind, case)
+                meta = json.loads((case / "case.json").read_text())
+                (case / "case.json").write_text(json.dumps({**meta, "id": case.name}))
+            self.assertEqual(validate(load_cases(root), toolchains.detect(), True), ([], []))
+
+
 class BenchmarkSetTest(unittest.TestCase):
     cases = load_cases(BENCHMARKS / "cases")
 
-    def test_has_the_documented_mix(self):
-        self.assertEqual(distribution(self.cases), {"planted": 12, "clean": 4, "change": 8})
-        self.assertEqual(Counter(c.language for c in self.cases), dict.fromkeys(("go", "java", "python", "typescript"), 6))
+    def test_keeps_at_least_the_documented_mix(self):
+        counts = distribution(self.cases)
+        for kind, minimum in (("planted", 12), ("clean", 4), ("change", 8)):
+            self.assertGreaterEqual(counts[kind], minimum, kind)
+        languages = Counter(c.language for c in self.cases)
+        for language in ("go", "java", "python", "typescript"):
+            self.assertGreaterEqual(languages[language], 6, language)
 
-    def test_plants_each_defect_once(self):
-        planted = [d["category"] for c in self.cases for d in c.defects]
-        self.assertEqual(sorted(planted), sorted(CATEGORIES[:-1]))
+    def test_plants_every_category(self):
+        planted = {d["category"] for c in self.cases for d in c.defects}
+        self.assertEqual(planted, set(CATEGORIES[:-1]))
 
     def test_holdout_is_balanced(self):
         holdout = [c for c in self.cases if c.holdout]

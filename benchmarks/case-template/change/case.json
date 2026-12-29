@@ -1,0 +1,13 @@
+{
+  "id": "change",
+  "type": "change",
+  "language": "python",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Fix `parse_quantity`: return the integer for a string from \"1\" to \"99\" and raise InvalidQuantity for anything else.",
+  "tests": [
+    "test_accepts_the_range",
+    "test_rejects_other_text",
+    "test_rejects_other_types"
+  ]
+}

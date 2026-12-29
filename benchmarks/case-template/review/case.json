@@ -1,0 +1,8 @@
+{
+  "id": "review",
+  "type": "review",
+  "language": "python",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Review the settings loader in this directory."
+}
