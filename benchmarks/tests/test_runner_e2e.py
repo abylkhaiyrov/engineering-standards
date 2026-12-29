@@ -11,7 +11,7 @@ from unittest import mock
 from support import BENCHMARKS, change_case, review_case
 
 import run
-from bench import runner
+from bench import report, runner
 
 FAKE = str(BENCHMARKS / "tests/fake_agent.py")
 
@@ -111,6 +111,37 @@ class RunnerEndToEndTest(unittest.TestCase):
         code, output = self.fake_run("--case", "planted", "--resume", "--rerun")
         self.assertEqual(code, 0, output)
         self.assertEqual(len(list((self.root / "results/t/fake/superseded").glob("planted-*/*/meta.json"))), 2)
+
+    def test_retries_only_failed_pairs_and_keeps_the_old_records(self):
+        self.fake_run("--runs", "2", "--case", "planted")
+        meta_path = self.root / "results/t/fake/planted/skill-2/meta.json"
+        meta = json.loads(meta_path.read_text())
+        meta_path.write_text(json.dumps({**meta, "status": "failed"}))
+        code, output = self.fake_run("--runs", "2", "--case", "planted", "--resume", "--retry-failed")
+        self.assertEqual((code, output.count("already recorded")), (0, 2), output)
+        self.assertEqual(self.record("planted/skill-2")["status"], "completed")
+        old = sorted(p.parent.name for p in (self.root / "results/t/fake/superseded").glob("planted-*/*/meta.json"))
+        self.assertEqual(old, ["baseline-2", "skill-2"])
+        self.invoke("report", "--out", "t")
+        self.assertIn("holding 2 runs, 1 of them failed", (self.root / "results/t/report.md").read_text())
+
+    def test_does_not_retry_timeouts(self):
+        self.fake_run("--case", "planted", "--timeout", "3", mode="timeout")
+        code, output = self.fake_run("--case", "planted", "--timeout", "3", "--resume", "--retry-failed")
+        self.assertEqual((code, output.count("already recorded")), (0, 2), output)
+
+    def test_reports_overhead_from_paired_rounds_only(self):
+        def record(case, condition, tokens, seconds):
+            usage = None if tokens is None else {"input": tokens, "cached_input": tokens // 2, "output": tokens // 10}
+            return {"case": case, "run": 1, "condition": condition, "type": "review", "holdout": False,
+                    "usage": usage, "duration_s": seconds, "cost_usd": None}
+
+        table = report._overhead([
+            record("a", "baseline", 100, 10), record("a", "skill", 150, 20),
+            record("b", "baseline", 900, 90), record("b", "skill", None, 600),
+        ])
+        self.assertIn("| All | 1 | 100 -> 150 (+50%) | 50 -> 75 (+50%) | 10 -> 15 (+50%) | 10 -> 20 (+100%) | - |", table)
+        self.assertNotIn("Change", table)
 
     def test_regrades_from_raw_data(self):
         self.fake_run()

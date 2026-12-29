@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import statistics
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 CONDITIONS = ("baseline", "skill")
 NOTICE = "Small sample. No statistical significance or general superiority is claimed."
@@ -82,6 +82,49 @@ def _summary(records: Sequence[dict]) -> str:
     ])
 
 
+def _paired(records: Sequence[dict]) -> List[Dict[str, dict]]:
+    """Rounds in which both conditions of a case reported token usage."""
+    pairs: Dict[tuple, Dict[str, dict]] = {}
+    for r in records:
+        if r["usage"]:
+            pairs.setdefault((r["case"], r["run"]), {})[r["condition"]] = r
+    return [pair for pair in pairs.values() if len(pair) == len(CONDITIONS)]
+
+
+def _change(pairs: Sequence[Dict[str, dict]], value: Callable[[dict], Optional[float]], digits: int = 0) -> Optional[str]:
+    means = []
+    for condition in CONDITIONS:
+        values = [value(pair[condition]) for pair in pairs]
+        if not values or any(v is None for v in values):
+            return None
+        means.append(statistics.mean(values))
+    before, after = means
+    difference = f" ({100 * (after - before) / before:+.0f}%)" if before else ""
+    return f"{before:.{digits}f} -> {after:.{digits}f}{difference}"
+
+
+def _overhead(records: Sequence[dict]) -> str:
+    groups = (
+        ("All", records),
+        ("Review", [r for r in records if r["type"] == "review"]),
+        ("Change", [r for r in records if r["type"] == "change"]),
+        ("Holdout", [r for r in records if r["holdout"]]),
+    )
+    rows = []
+    for label, group in groups:
+        pairs = _paired(group)
+        if pairs:
+            rows.append([
+                label, len(pairs),
+                _change(pairs, lambda r: r["usage"]["input"]),
+                _change(pairs, lambda r: r["usage"]["input"] - r["usage"]["cached_input"]),
+                _change(pairs, lambda r: r["usage"]["output"]),
+                _change(pairs, lambda r: r["duration_s"]),
+                _change(pairs, lambda r: r["cost_usd"], 3),
+            ])
+    return _table(["Cases", "Pairs", "Input tokens", "Uncached input", "Output tokens", "Seconds", "Cost, USD"], rows)
+
+
 def _case_rows(records: Sequence[dict]) -> List[List[object]]:
     rows = []
     for case in sorted({r["case"] for r in records}):
@@ -135,6 +178,8 @@ def render(results: Path) -> str:
     for agent in sorted({r["agent"] for r in records}):
         mine = [r for r in records if r["agent"] == agent]
         superseded = len(list((results / agent / "superseded").glob("*")))
+        replaced = [json.loads(p.read_text(encoding="utf-8")) for p in (results / agent / "superseded").glob("*/*/meta.json")]
+        failed = sum(r["status"] == "failed" for r in replaced)
 
         def values(key: str) -> str:
             return ", ".join(sorted({str(r[key]) for r in mine}))
@@ -144,7 +189,7 @@ def render(results: Path) -> str:
             "", f"## {agent}", "",
             f"Agent {values('agent_version')}; model {values('model')}; effort {values('effort')}; "
             f"skill commit {values('skill_commit')}; harness {values('harness')}; {dates[0]} to {dates[-1]}; {len(mine)} runs; "
-            f"{superseded} superseded case folders.",
+            f"{superseded} superseded case folders holding {len(replaced)} runs, {failed} of them failed.",
         ]
         if _mixed_pairs(mine):
             parts += ["", f"Warning: conditions ran under different harness code: {', '.join(_mixed_pairs(mine))}."]
@@ -152,6 +197,13 @@ def render(results: Path) -> str:
             group = [r for r in mine if r["holdout"] is holdout]
             if group:
                 parts += ["", f"### {label}", "", _summary(group)]
+        if _paired(mine):
+            parts += [
+                "", "### Overhead", "",
+                "Mean per run, baseline -> skill, over rounds where both reported usage. "
+                "Input includes cached tokens. Cost is what the agent reported, if it did.",
+                "", _overhead(mine),
+            ]
         parts += ["", "### Per case", "", _table(
             ["Case", "Type", "Holdout", "Condition", "Runs", "Found", "Clean findings", "Manual", "Hidden tests",
              "Input tok", "Output tok", "Seconds", "Status"], _case_rows(mine))]

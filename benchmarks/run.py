@@ -43,6 +43,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--seed", type=int)
     run.add_argument("--resume", action="store_true")
     run.add_argument("--rerun", action="store_true", help="supersede earlier runs of the --case selection")
+    run.add_argument("--retry-failed", action="store_true", help="run pairs with a failed run again")
     run.add_argument("--dry-run", action="store_true")
 
     for name, text in (("grade", "regrade saved runs"), ("report", "rebuild report.md from saved runs")):
@@ -58,6 +59,8 @@ def _run(args: argparse.Namespace) -> None:
         raise ValueError("--runs must be at least 1")
     if args.rerun and not (args.case and args.resume):
         raise ValueError("--rerun needs --resume and at least one --case")
+    if args.retry_failed and not args.resume:
+        raise ValueError("--retry-failed needs --resume")
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1_000_000)
     if args.dry_run:
         jobs = runner.plan(cases, args.runs, seed)
@@ -82,7 +85,10 @@ def _run(args: argparse.Namespace) -> None:
     if args.rerun:
         for case in cases:
             bench.supersede(case)
-    bench.run(runner.plan(cases, args.runs, seed), seed)
+    jobs = runner.plan(cases, args.runs, seed)
+    if args.retry_failed:
+        bench.supersede_failed(jobs)
+    bench.run(jobs, seed)
 
 
 def _regrade(results: Path, cases_dir: Path) -> None:

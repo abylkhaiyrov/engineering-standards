@@ -39,6 +39,7 @@ python3 benchmarks/run.py report --out NAME
 | `--seed N` | reproduce the order of conditions |
 | `--resume` | continue a stopped run; refused if settings changed |
 | `--resume --rerun --case ID` | rerun a case in both conditions; old runs move to `superseded/` |
+| `--resume --retry-failed` | rerun, in both conditions, each round with a failed run; timeouts are not retried |
 
 `run.py grade --out NAME` regrades saved runs without calling a model.
 
@@ -64,6 +65,17 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - On clean cases every finding is a false positive; read the list in the report. A clean case is changed only when a finding is a factual defect, never to silence an opinion.
 - A timeout or failed run stays in the totals. Three failures in a row stop the benchmark.
 
+## Rules fixed before the full run
+
+`results/full/frozen.json` records the skill commit, models, prompts, grader and cases. The runs are made in rounds: every case once, then rounds 2 and 3. Scores are never a reason to stop, change or rerun anything.
+
+- A clean case is flawed only if a finding names a real defect: behaviour that contradicts the workspace's own description, or a bug or weakness that running the code reproduces, including a wrong test. Missing features nobody asked for, style opinions and requests for more tests do not count.
+- A planted case is flawed only if the planted defect does not exist. Misses and near misses stay as graded.
+- A change case is flawed only if a hidden test demands something that neither the task nor the workspace states.
+- The grader or harness is broken only if it does not do what this file says, or if the environment fails a run.
+- A flawed case is fixed and rerun in both conditions, and the reason is recorded below.
+- A failed run is retried only when the cause is outside the agent's work, such as a usage limit or a lost login. Timeouts are results.
+
 ## Raw data
 
 `results/NAME/<agent>/<case>/<condition>-<run>/` holds `output.jsonl`, `stderr.txt`, `meta.json`, `grade.json` and the files the agent changed. Temporary paths, your home directory and username are redacted, and rate limit events are dropped.
@@ -80,10 +92,12 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - Codex does not report which model served a run, only the requested one is recorded.
 - Claude Code can write, but not read, new files in its shared temporary directory.
 - Skill loading is detected from tool calls and may miss other ways of loading.
+- Findings are checked by hand with AI assistance, by a model from the same family as one agent under test. Verdicts and reasons are published.
+- Both agents run at the same time on one machine, so durations include that load. The order of conditions is random.
 
 ## Changes to cases and harness
 
-Found in the pilot; affected cases were rerun in both conditions.
+Affected cases are rerun in both conditions. The changes dated before the full run come from the pilot and the audit.
 
 | Date | Change | Reason |
 |---|---|---|
@@ -93,3 +107,4 @@ Found in the pilot; affected cases were rerun in both conditions.
 | 2026-12-29 | Here-documents work in the sandbox; usernames redacted | tool errors and a name in raw output |
 | 2026-12-29 | `py-clean`: stricter email check | the case had a real defect that an agent reported |
 | 2026-12-29 | `java-clean` replaced, `go-clean` and `ts-clean` tightened | audit before first use: no tests, a crash path, a missing boundary |
+| 2026-12-29 | Added `--retry-failed`, an overhead table, and exclusion of `.DS_Store` | before the full run, after the pilot |

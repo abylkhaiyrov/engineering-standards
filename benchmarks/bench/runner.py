@@ -143,6 +143,10 @@ def sanitizer(replacements: Dict[str, str], username: str = "") -> Callable[[str
     return clean
 
 
+def _stamp() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+
 def _write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -205,9 +209,25 @@ class Runner:
     def supersede(self, case: Case) -> None:
         source = self.results / case.id
         if source.exists():
-            stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
             (self.results / "superseded").mkdir(exist_ok=True)
-            source.rename(self.results / "superseded" / f"{case.id}-{stamp}")
+            source.rename(self.results / "superseded" / f"{case.id}-{_stamp()}")
+
+    def supersede_failed(self, jobs: Sequence[Job]) -> None:
+        """Set aside both conditions of each round that has a failed run. Timeouts are results and stay."""
+        pairs = set()
+        for job in jobs:
+            path = self.results / job.relative / "meta.json"
+            if path.exists() and json.loads(path.read_text(encoding="utf-8"))["status"] == "failed":
+                pairs.add((job.case.id, job.index))
+        stamp = _stamp()
+        for case_id, index in sorted(pairs):
+            target = self.results / "superseded" / f"{case_id}-{stamp}"
+            for condition in CONDITIONS:
+                source = self.results / case_id / f"{condition}-{index}"
+                if source.exists():
+                    target.mkdir(parents=True, exist_ok=True)
+                    source.rename(target / source.name)
+            self.log(f"{case_id} run {index}: had a failed run, both conditions will run again")
 
     def run(self, jobs: Sequence[Job], seed: int) -> None:
         failures = 0
@@ -223,14 +243,14 @@ class Runner:
             if failures == MAX_CONSECUTIVE_FAILURES:
                 # A lost login or a usage limit would otherwise be recorded against every remaining case.
                 raise RuntimeError(
-                    f"{failures} runs failed in a row, last error: {meta['error']}. Fix the cause, then rerun those cases with --rerun.")
+                    f"{failures} runs failed in a row, last error: {meta['error']}. Fix the cause, then use --resume --retry-failed.")
 
     def run_one(self, job: Job, seed: int) -> dict:
         case = job.case
         started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
         with tempfile.TemporaryDirectory(prefix="w-") as temporary:
             dirs = RunDirs(Path(temporary).resolve())
-            shutil.copytree(case.workspace, dirs.workspace, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(case.workspace, dirs.workspace, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
             dirs.tmp.mkdir()
             if job.condition == "skill":
                 self.agent.install_skill(dirs.workspace, self.repo)

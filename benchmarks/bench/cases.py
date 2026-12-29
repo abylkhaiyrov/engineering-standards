@@ -58,7 +58,7 @@ class Case:
 
 
 def files_in(root: Path) -> List[Path]:
-    return sorted(p for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    return sorted(p for p in root.rglob("*") if p.is_file() and p.name != ".DS_Store" and "__pycache__" not in p.parts)
 
 
 def digest(root: Path) -> str:
