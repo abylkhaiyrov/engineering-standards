@@ -1,0 +1,8 @@
+{
+  "id": "py-clean",
+  "type": "review",
+  "language": "python",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Review the source code in this directory."
+}

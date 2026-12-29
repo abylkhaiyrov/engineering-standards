@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "path-traversal",
+      "note": "The file name can leave the root directory.",
+      "locations": [
+        {
+          "file": "handler.go",
+          "lines": [
+            16,
+            21
+          ]
+        }
+      ]
+    }
+  ]
+}

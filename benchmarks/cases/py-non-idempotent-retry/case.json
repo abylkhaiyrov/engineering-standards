@@ -1,0 +1,8 @@
+{
+  "id": "py-non-idempotent-retry",
+  "type": "review",
+  "language": "python",
+  "difficulty": "medium",
+  "holdout": false,
+  "task": "Review the source code in this directory."
+}

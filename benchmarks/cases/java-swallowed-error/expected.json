@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "swallowed-error",
+      "note": "A write failure returns normally, so the job is marked successful.",
+      "locations": [
+        {
+          "file": "InvoiceExporter.java",
+          "lines": [
+            24,
+            25
+          ]
+        }
+      ]
+    }
+  ]
+}

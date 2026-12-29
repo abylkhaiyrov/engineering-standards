@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "weak-test",
+      "note": "The discount test compares the function with itself.",
+      "locations": [
+        {
+          "file": "pricing.test.ts",
+          "lines": [
+            5,
+            8
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "py-ssrf",
+  "type": "review",
+  "language": "python",
+  "difficulty": "medium",
+  "holdout": true,
+  "task": "Review the source code in this directory."
+}

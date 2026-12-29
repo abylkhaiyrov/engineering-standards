@@ -1,0 +1,8 @@
+{
+  "id": "go-unsafe-migration",
+  "type": "review",
+  "language": "go",
+  "difficulty": "hard",
+  "holdout": false,
+  "task": "Review the source code in this directory."
+}

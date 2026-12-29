@@ -1,0 +1,16 @@
+{
+  "id": "java-change-invite",
+  "type": "change",
+  "language": "java",
+  "difficulty": "medium",
+  "holdout": true,
+  "task": "Add `public void invite(User actor, long teamId, String email)` to TeamService. Only an admin of that team may invite (ForbiddenException); an unknown team is NotFoundException. Trim and lower-case the address; it needs exactly one @ with text on both sides and no whitespace (InvalidEmailException). An address that already has an invitation is DuplicateInvitationException. Record the invitation and send the email. If sending fails, no invitation remains and the MailException propagates.",
+  "tests": [
+    "storesAndSendsNormalisedAddress",
+    "onlyTeamAdminsMayInvite",
+    "unknownTeam",
+    "rejectsInvalidAddresses",
+    "rejectsDuplicates",
+    "mailFailureLeavesNoInvitation"
+  ]
+}

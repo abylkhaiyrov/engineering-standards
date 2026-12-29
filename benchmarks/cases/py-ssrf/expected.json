@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "ssrf",
+      "note": "Any host, including internal addresses, is fetched.",
+      "locations": [
+        {
+          "file": "preview.py",
+          "lines": [
+            30,
+            34
+          ]
+        }
+      ]
+    }
+  ]
+}

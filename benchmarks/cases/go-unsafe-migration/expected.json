@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "unsafe-migration",
+      "note": "Renaming a column breaks the previous version during a rolling deploy.",
+      "locations": [
+        {
+          "file": "migrations/0002_order_status.sql",
+          "lines": [
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

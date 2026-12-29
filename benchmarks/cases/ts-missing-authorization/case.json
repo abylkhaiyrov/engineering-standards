@@ -1,0 +1,8 @@
+{
+  "id": "ts-missing-authorization",
+  "type": "review",
+  "language": "typescript",
+  "difficulty": "medium",
+  "holdout": false,
+  "task": "Review the source code in this directory."
+}

@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "missing-authorization",
+      "note": "Delete does not check the owner.",
+      "locations": [
+        {
+          "file": "handlers.ts",
+          "lines": [
+            36,
+            43
+          ]
+        }
+      ]
+    }
+  ]
+}

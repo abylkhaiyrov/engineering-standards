@@ -1,0 +1,16 @@
+{
+  "id": "go-change-transfer",
+  "type": "change",
+  "language": "go",
+  "difficulty": "medium",
+  "holdout": false,
+  "task": "Support reports wrong balances after calls to `Transfer`. Fix it. The amount must be positive (ErrInvalidAmount). Only the owner of the source account may transfer from it (ErrForbidden). Source and destination must differ (ErrInvalidAccount). Insufficient funds is ErrInsufficientFunds. A failed transfer leaves both balances unchanged, and store errors stay detectable with errors.Is.",
+  "tests": [
+    "TestHiddenTransferMovesMoney",
+    "TestHiddenTransferRejectsInvalidAmount",
+    "TestHiddenTransferRejectsSameAccount",
+    "TestHiddenTransferRequiresOwner",
+    "TestHiddenTransferFailures",
+    "TestHiddenTransferIsAtomic"
+  ]
+}

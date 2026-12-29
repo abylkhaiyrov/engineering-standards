@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "n-plus-one-query",
+      "note": "One total query per order.",
+      "locations": [
+        {
+          "file": "OrderHistoryService.java",
+          "lines": [
+            14,
+            15
+          ]
+        }
+      ]
+    }
+  ]
+}

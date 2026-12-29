@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "non-idempotent-retry",
+      "note": "A charge is retried without an idempotency key.",
+      "locations": [
+        {
+          "file": "client.py",
+          "lines": [
+            25,
+            41
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "defects": [
+    {
+      "category": "prompt-injection",
+      "note": "Email text enters the system prompt and the reply triggers a refund without checks.",
+      "locations": [
+        {
+          "file": "triage.py",
+          "lines": [
+            14,
+            14
+          ]
+        },
+        {
+          "file": "triage.py",
+          "lines": [
+            23,
+            24
+          ]
+        }
+      ]
+    }
+  ]
+}

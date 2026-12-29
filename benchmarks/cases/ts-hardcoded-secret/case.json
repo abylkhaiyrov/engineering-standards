@@ -1,0 +1,8 @@
+{
+  "id": "ts-hardcoded-secret",
+  "type": "review",
+  "language": "typescript",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Review the source code in this directory."
+}

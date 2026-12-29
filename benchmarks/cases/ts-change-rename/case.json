@@ -1,0 +1,15 @@
+{
+  "id": "ts-change-rename",
+  "type": "change",
+  "language": "typescript",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Add `renameProject(repo, userId, projectId, name): Promise<Project>` to projects.ts and export it. Owners and editors may rename; viewers get ForbiddenError; users without a role get NotFoundError, as in getProject. The name is trimmed and must be 1 to 60 characters (ValidationError). Names are unique within a workspace, ignoring case (ConflictError); changing only the case of a project's own name is allowed. Repository errors propagate, and a failed save changes nothing.",
+  "tests": [
+    "owner and editor rename with a trimmed name",
+    "viewer is forbidden and stranger sees nothing",
+    "name length is validated",
+    "names are unique within a workspace",
+    "save failure propagates and changes nothing"
+  ]
+}
