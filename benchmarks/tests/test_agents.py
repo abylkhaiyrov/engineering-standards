@@ -98,6 +98,9 @@ class CodexTest(unittest.TestCase):
             self.assertIn("baseline", agent.preflight(launch, dirs, "baseline"))
             launch.env["SHOW"] = str(Path.home() / "notes")
             self.assertIn("real home", agent.preflight(launch, dirs, "baseline"))
+            agent.tools = Toolchains(read_roots=(str(Path.home() / "jdk"),))
+            launch.env["SHOW"] = str(Path.home() / "jdk")
+            self.assertIsNone(agent.preflight(launch, dirs, "baseline"))
 
     def test_requires_a_login(self):
         with tempfile.TemporaryDirectory() as temporary:

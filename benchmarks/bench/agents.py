@@ -253,7 +253,11 @@ class CodexAgent(Agent):
         )
         if result.returncode != 0:
             return f"cannot inspect the Codex prompt: {result.stderr.strip()[:300]}"
-        if str(Path.home()) in result.stdout:
+        visible = result.stdout
+        # Codex lists the readable roots in the prompt, and a toolchain may live under the home directory.
+        for root in self.tools.read_roots:
+            visible = visible.replace(root, "<toolchain>")
+        if str(Path.home()) in visible:
             return "the prompt references files in the real home directory"
         return _expected_problem(SKILL_NAME in result.stdout, condition)
 
