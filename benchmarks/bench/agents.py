@@ -99,6 +99,13 @@ class ClaudeAgent(Agent):
     skill_dir = ".claude/skills"
     instructions = "CLAUDE.md"
     default_model = "claude-sonnet-5-6"
+    # Claude Code's shell must write here, next to the folders of every other session.
+    shared_tmp = Path("/private/tmp" if sys.platform == "darwin" else "/tmp") / f"claude-{os.getuid()}"
+
+    def _other_sessions(self) -> List[str]:
+        if not self.shared_tmp.is_dir():
+            return []
+        return sorted(str(path) for path in self.shared_tmp.iterdir() if path.is_dir())
 
     def settings(self, dirs: RunDirs) -> dict:
         readable = [str(dirs.workspace), str(dirs.tmp), *self.tools.read_roots]
@@ -109,9 +116,10 @@ class ClaudeAgent(Agent):
                 "allowUnsandboxedCommands": False,
                 "autoAllowBashIfSandboxed": True,
                 "filesystem": {
-                    "denyRead": ["/Users", "/home", "/private/tmp", "/private/var/folders", "/var/folders", "/tmp"],
+                    "denyRead": ["/Users", "/home", "/private/tmp", "/private/var/folders", "/var/folders"],
                     "allowRead": readable,
                     "allowWrite": [str(dirs.tmp)],
+                    "denyWrite": self._other_sessions(),
                 },
                 "network": {"allowedDomains": [], "strictAllowlist": True},
             },
@@ -125,7 +133,8 @@ class ClaudeAgent(Agent):
             self.binary, "-p", prompt, "--model", self.model, "--effort", self.effort,
             "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
             "--settings", str(settings), "--tools", "Bash,Read,Edit,Write,Glob,Grep,Skill",
-            "--allowedTools", "Skill,Read,Glob,Grep", "--permission-mode", "acceptEdits",
+            # Bash is pre-approved because the sandbox, not a prompt, confines it.
+            "--allowedTools", "Bash,Skill,Read,Glob,Grep", "--permission-mode", "acceptEdits",
             "--output-format", "stream-json", "--verbose",
         ]
         if schema:

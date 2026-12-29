@@ -21,6 +21,7 @@ MAX_FILE_BYTES = 1_000_000
 _SKIP_DIRS = {".claude", ".agents", ".git", "__pycache__"}
 _SKIP_ROOT = {"CLAUDE.md", "AGENTS.md", "out"}
 _MANAGED = ("/Library/Application Support/ClaudeCode", "/etc/claude-code", "/etc/codex/skills")
+HARNESS = digest(Path(__file__).parent)[:12]
 
 REVIEW_INSTRUCTIONS = (
     "Review only the project's own source and test files, not agent configuration. Do not modify any file.\n"
@@ -256,7 +257,7 @@ class Runner:
             "models_reported": outcome.models, "effort": self.agent.effort, "case": case.id, "type": case.type,
             "language": case.language, "holdout": case.holdout, "clean_case": case.is_clean,
             "case_digest": digest(case.path), "condition": job.condition, "run": job.index, "order": job.order,
-            "seed": seed, "skill_commit": config["skill_commit"], "started_at": started,
+            "seed": seed, "skill_commit": config["skill_commit"], "harness": HARNESS, "started_at": started,
             "duration_s": round(completed.duration, 1), "status": status, "exit_code": completed.exit_code,
             "error": clean(error) if error else None, "usage": outcome.usage, "cost_usd": outcome.cost_usd,
             "skill_loaded": outcome.skill_loaded, "isolation_checked": outcome.isolation_checked,

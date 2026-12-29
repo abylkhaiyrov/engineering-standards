@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from support import BENCHMARKS
 
@@ -50,9 +51,14 @@ class ClaudeTest(unittest.TestCase):
         failed = {**RESULT, "is_error": True, "result": "usage limit"}
         self.assertEqual(self.agent.parse(stream(init(), failed), "baseline").error, "usage limit")
 
-    def test_sandbox_hides_private_directories(self):
-        settings = self.agent.settings(RunDirs(Path("/var/folders/run")))
-        sandbox = settings["sandbox"]
+    def test_sandbox_hides_private_directories_and_protects_other_sessions(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            (Path(temporary) / "session").mkdir()
+            (Path(temporary) / "cwd-1").write_text("")
+            with mock.patch.object(ClaudeAgent, "shared_tmp", Path(temporary)):
+                sandbox = self.agent.settings(RunDirs(Path("/var/folders/run")))["sandbox"]
+        self.assertEqual(sandbox["filesystem"]["denyWrite"], [str(Path(temporary) / "session")])
+        self.assertIn("/private/tmp", sandbox["filesystem"]["denyRead"])
         self.assertIn("/Users", sandbox["filesystem"]["denyRead"])
         self.assertIn("/var/folders/run/ws", sandbox["filesystem"]["allowRead"])
         self.assertEqual((sandbox["allowUnsandboxedCommands"], sandbox["network"]["allowedDomains"]), (False, []))

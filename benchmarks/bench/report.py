@@ -119,6 +119,14 @@ def _manual_list(records: Sequence[dict]) -> List[str]:
     return lines
 
 
+def _mixed_pairs(records: Sequence[dict]) -> List[str]:
+    """Pairs whose two conditions did not run under the same harness code."""
+    versions: Dict[tuple, set] = {}
+    for r in records:
+        versions.setdefault((r["case"], r["run"]), set()).add(r["harness"])
+    return sorted(f"{case} run {run}" for (case, run), seen in versions.items() if len(seen) > 1)
+
+
 def render(results: Path) -> str:
     records = load_records(results)
     if not records:
@@ -135,9 +143,11 @@ def render(results: Path) -> str:
         parts += [
             "", f"## {agent}", "",
             f"Agent {values('agent_version')}; model {values('model')}; effort {values('effort')}; "
-            f"skill commit {values('skill_commit')}; {dates[0]} to {dates[-1]}; {len(mine)} runs; "
+            f"skill commit {values('skill_commit')}; harness {values('harness')}; {dates[0]} to {dates[-1]}; {len(mine)} runs; "
             f"{superseded} superseded case folders.",
         ]
+        if _mixed_pairs(mine):
+            parts += ["", f"Warning: conditions ran under different harness code: {', '.join(_mixed_pairs(mine))}."]
         for label, holdout in (("Development cases", False), ("Holdout cases", True)):
             group = [r for r in mine if r["holdout"] is holdout]
             if group:
