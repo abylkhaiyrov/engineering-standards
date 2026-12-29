@@ -16,6 +16,7 @@ func TestHandler(t *testing.T) {
 	failing := func(context.Context) error { return errors.New("down") }
 	hanging := func(ctx context.Context) error { <-ctx.Done(); return ctx.Err() }
 	panicking := func(context.Context) error { panic("boom") }
+	late := func(ctx context.Context) error { <-ctx.Done(); return nil }
 
 	for name, test := range map[string]struct {
 		checks []Check
@@ -26,6 +27,7 @@ func TestHandler(t *testing.T) {
 		"one fails": {[]Check{{"a", passing}, {"b", failing}}, http.StatusServiceUnavailable},
 		"timeout":   {[]Check{{"a", hanging}}, http.StatusServiceUnavailable},
 		"panic":     {[]Check{{"a", panicking}}, http.StatusServiceUnavailable},
+		"late pass": {[]Check{{"a", late}}, http.StatusServiceUnavailable},
 	} {
 		t.Run(name, func(t *testing.T) {
 			logger := slog.New(slog.NewTextHandler(io.Discard, nil))

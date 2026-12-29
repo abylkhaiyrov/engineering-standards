@@ -108,3 +108,4 @@ Affected cases are rerun in both conditions. The changes dated before the full r
 | 2026-12-29 | `py-clean`: stricter email check | the case had a real defect that an agent reported |
 | 2026-12-29 | `java-clean` replaced, `go-clean` and `ts-clean` tightened | audit before first use: no tests, a crash path, a missing boundary |
 | 2026-12-29 | Added `--retry-failed`, an overhead table, and exclusion of `.DS_Store` | before the full run, after the pilot |
+| 2026-12-29 | `go-clean`: answer 503 when the deadline has passed; test added | full run, round 1: a finding led to a real defect, a 200 after the deadline. Both conditions of both agents rerun |

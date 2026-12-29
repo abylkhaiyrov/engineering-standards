@@ -34,7 +34,7 @@ func Handler(timeout time.Duration, logger *slog.Logger, checks ...Check) http.H
 		}
 		group.Wait()
 
-		if failed.Load() {
+		if failed.Load() || ctx.Err() != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
