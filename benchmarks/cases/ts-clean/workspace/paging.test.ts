@@ -17,7 +17,7 @@ test("accepts the upper bounds", () => {
 });
 
 test("rejects values outside the bounds or not integers", () => {
-  for (const query of ["page=0", "page=10001", "pageSize=101", "pageSize=-1", "page=1.5", "page=abc", "page="]) {
+  for (const query of ["page=0", "page=10001", "pageSize=0", "pageSize=101", "pageSize=-1", "page=1.5", "page=abc", "page="]) {
     assert.throws(() => parse(query), PagingError, query);
   }
 });

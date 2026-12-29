@@ -8,6 +8,14 @@ class ParseContactsTest(unittest.TestCase):
         data = b"\xef\xbb\xbfname,email\r\n Ada , ada@example.com \r\n"
         self.assertEqual(parse_contacts(data), [Contact("Ada", "ada@example.com")])
 
+    def test_skips_blank_lines(self):
+        self.assertEqual(parse_contacts(b"name,email\n\nAda,ada@example.com\n\n"), [Contact("Ada", "ada@example.com")])
+
+    def test_rejects_malformed_addresses(self):
+        for email in ("a@.", "a@b.", "a@.com", "a@b@c.com", "a b@x.com", "@x.com", "a@x..com"):
+            with self.subTest(email=email), self.assertRaisesRegex(ImportFailed, "valid email"):
+                parse_contacts(f"name,email\nAda,{email}\n".encode())
+
     def test_accepts_a_header_without_rows(self):
         self.assertEqual(parse_contacts(b"name,email\n"), [])
 

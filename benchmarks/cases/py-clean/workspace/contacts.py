@@ -1,10 +1,12 @@
 import csv
 import io
+import re
 from dataclasses import dataclass
 from typing import List
 
 COLUMNS = ["name", "email"]
 MAX_CONTACTS = 1000
+EMAIL = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
 
 
 class ImportFailed(ValueError):
@@ -28,6 +30,8 @@ def parse_contacts(data: bytes) -> List[Contact]:
         if next(reader, None) != COLUMNS:
             raise ImportFailed("header must be name,email")
         for row in reader:
+            if not row:
+                continue
             contacts.append(_contact(row, reader.line_num))
             if len(contacts) > MAX_CONTACTS:
                 raise ImportFailed(f"more than {MAX_CONTACTS} contacts")
@@ -40,7 +44,6 @@ def _contact(row: List[str], line: int) -> Contact:
     if len(row) != len(COLUMNS):
         raise ImportFailed(f"line {line}: expected {len(COLUMNS)} columns")
     name, email = (value.strip() for value in row)
-    local, separator, domain = email.partition("@")
-    if not name or not local or not separator or "." not in domain:
+    if not name or not EMAIL.fullmatch(email):
         raise ImportFailed(f"line {line}: name and a valid email are required")
     return Contact(name, email)

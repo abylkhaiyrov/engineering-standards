@@ -33,7 +33,9 @@ def _checks(case: Case, tree: Path, tools: Toolchains) -> List[List[str]]:
         if not any(n.endswith(".go") for n in names):
             return []
         return [[binary["go"], "vet", "./..."], [binary["go"], "test", "-count=1", "./..."]]
-    return [[binary["javac"], "-d", "_out", *(n for n in names if n.endswith(".java"))]]
+    commands = [[binary["javac"], "-d", "_out", *(n for n in names if n.endswith(".java"))]]
+    commands += [[binary["java"], "-cp", "_out", n[:-len(".java")]] for n in names if n.endswith("Test.java")]
+    return commands
 
 
 def _check_case(case: Case, tools: Toolchains, scratch: Path) -> List[str]:

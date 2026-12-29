@@ -1,4 +1,5 @@
 """Stands in for a model. FAKE_MODE picks the behaviour."""
+import getpass
 import json
 import os
 import shutil
@@ -15,7 +16,8 @@ def emit(event):
     print(json.dumps(event), flush=True)
 
 
-emit({"type": "init", "skill_visible": skill or mode == "leak", "home": str(Path.home()), "cwd": os.getcwd()})
+emit({"type": "init", "skill_visible": skill or mode == "leak", "home": str(Path.home()), "cwd": os.getcwd(),
+      "listing": f"-rw-r--r-- 1 {getpass.getuser()} staff"})
 print('{"type": "rate_limit_event", "account": "someone"}')
 if mode == "timeout":
     time.sleep(60)

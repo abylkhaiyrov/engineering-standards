@@ -77,6 +77,7 @@ def run_env(tools: Toolchains, tmp: Path) -> Dict[str, str]:
     env = {
         "PATH": os.pathsep.join(tools.path_dirs),
         "TMPDIR": str(tmp),
+        "TMPPREFIX": str(tmp / "zsh"),  # zsh puts here-documents under /tmp otherwise
         "LANG": "en_US.UTF-8",
         "PYTHONDONTWRITEBYTECODE": "1",
         "GOCACHE": str(tmp / "gocache"),

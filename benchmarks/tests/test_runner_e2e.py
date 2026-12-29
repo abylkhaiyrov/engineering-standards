@@ -1,4 +1,5 @@
 import contextlib
+import getpass
 import io
 import json
 import os
@@ -88,6 +89,7 @@ class RunnerEndToEndTest(unittest.TestCase):
         self.assertNotIn("PRIVATE-DATA", saved)
         self.assertNotIn(str(Path.home()), saved)
         self.assertNotIn("rate_limit_event", saved)
+        self.assertNotRegex(saved, rf"\b{getpass.getuser()}\b")
         self.assertEqual(self.record("double/skill-1")["skipped_files"], ["stolen.txt"])
 
     def test_resumes_and_reruns_without_losing_results(self):

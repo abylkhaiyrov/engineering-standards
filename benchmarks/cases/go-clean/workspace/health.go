@@ -2,6 +2,7 @@ package health
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -25,7 +26,7 @@ func Handler(timeout time.Duration, logger *slog.Logger, checks ...Check) http.H
 			group.Add(1)
 			go func(check Check) {
 				defer group.Done()
-				if err := check.Run(ctx); err != nil {
+				if err := run(ctx, check); err != nil {
 					failed.Store(true)
 					logger.ErrorContext(ctx, "health check failed", "check", check.Name, "error", err)
 				}
@@ -39,4 +40,14 @@ func Handler(timeout time.Duration, logger *slog.Logger, checks ...Check) http.H
 		}
 		w.WriteHeader(http.StatusOK)
 	}
+}
+
+// net/http recovers panics only on the handler goroutine, not on the ones started here.
+func run(ctx context.Context, check Check) (err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			err = fmt.Errorf("check panicked: %v", recovered)
+		}
+	}()
+	return check.Run(ctx)
 }

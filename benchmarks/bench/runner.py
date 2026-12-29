@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import datetime
+import getpass
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import tempfile
@@ -120,7 +122,7 @@ def collect_changes(original: Path, final: Path) -> Tuple[Dict[str, bytes], List
     return changed, sorted(deleted), sorted(skipped)
 
 
-def sanitizer(replacements: Dict[str, str]) -> Callable[[str], str]:
+def sanitizer(replacements: Dict[str, str], username: str = "") -> Callable[[str], str]:
     pairs: List[Tuple[str, str]] = []
     for path, label in replacements.items():
         pairs.append((path, label))
@@ -132,6 +134,9 @@ def sanitizer(replacements: Dict[str, str]) -> Callable[[str], str]:
         text = "".join(line for line in text.splitlines(True) if '"rate_limit_event"' not in line)
         for path, label in pairs:
             text = text.replace(path, label)
+        if username:
+            # Directory listings name the file owner outside any path.
+            text = re.sub(rf"\b{re.escape(username)}\b", "user", text)
         return text
 
     return clean
@@ -231,7 +236,7 @@ class Runner:
             completed = process.run(launch.command, dirs.workspace, launch.env, self.timeout)
             outcome: Outcome = self.agent.parse(completed.stdout, job.condition)
             changed, deleted, skipped = collect_changes(case.workspace, dirs.workspace)
-            clean = sanitizer(self._private_paths(dirs))
+            clean = sanitizer(self._private_paths(dirs), getpass.getuser())
 
         if completed.timed_out:
             status = "timeout"

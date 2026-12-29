@@ -1,3 +1,5 @@
-# preferences
+# bill splitting
 
-Stores one notification preference row per user. `userId` is the id of the authenticated user, supplied by the framework. The `preferences` table has a primary key on `user_id`.
+Splits a bill in integer cents between 1 to 100 participants. Shares differ by at most one cent and add up to the total; earlier participants pay the extra cents.
+
+Run tests: `javac -d out *.java && java -cp out BillSplitterTest`
