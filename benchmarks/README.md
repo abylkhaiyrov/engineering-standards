@@ -27,7 +27,8 @@ python3 -m unittest discover -s benchmarks/tests
 
 python3 benchmarks/run.py run --agent claude --out NAME --runs 3
 python3 benchmarks/run.py run --agent codex --out NAME --runs 3
-python3 benchmarks/run.py report --out NAME
+python3 benchmarks/run.py report --out NAME    # writes runs.jsonl and report.md
+python3 benchmarks/summary.py                  # table in the main README, from results/full
 ```
 
 | Option | Effect |
@@ -65,6 +66,15 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - On clean cases every finding is a false positive; read the list in the report. A clean case is changed only when a finding is a factual defect, never to silence an opinion.
 - A timeout or failed run stays in the totals. Three failures in a row stop the benchmark.
 
+## Full run
+
+[Report](results/full/report.md), [result of every run](results/full/runs.jsonl), [review of clean-case findings](results/full/clean-review.md), [freeze record](results/full/frozen.json). Records in `results/pilot/` came before the freeze and are not part of the results.
+
+- Both agents hit a usage limit in round 3. Each round with a failed run was run again in both conditions: `java-change-invite` and `java-clean` for Claude Code, `go-race-condition` and `go-unsafe-migration` for Codex.
+- One Claude Code run with the skill (`go-change-transfer`, run 3) is a timeout. It gave its answer and passed all hidden tests, but a command waiting for input kept the process open. It raises that condition's mean duration.
+- `py-change-upload` (holdout): all three Claude Code runs with the skill rejected the test's placeholder PDF by checking its content, as the skill's security reference advises for uploads. The task states name and size rules only, so by the rules below the case stands.
+- `go-clean` was fixed after round 1. The fix left its success tests depending on a 10 ms deadline. No failure was reproduced, so it was not changed again, and findings about it are still counted.
+
 ## Rules fixed before the full run
 
 `results/full/frozen.json` records the skill commit, models, prompts, grader and cases. The runs are made in rounds: every case once, then rounds 2 and 3. Scores are never a reason to stop, change or rerun anything.
@@ -76,15 +86,17 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - A flawed case is fixed and rerun in both conditions, and the reason is recorded below.
 - A failed run is retried only when the cause is outside the agent's work, such as a usage limit or a lost login. Timeouts are results.
 
-## Raw data
+## Records
 
-`results/NAME/<agent>/<case>/<condition>-<run>/` holds `output.jsonl`, `stderr.txt`, `meta.json`, `grade.json` and the files the agent changed. Temporary paths, your home directory and username are redacted, and rate limit events are dropped.
+A run writes its raw logs to `results/NAME/<agent>/<case>/<condition>-<run>/`: `output.jsonl`, `stderr.txt`, `meta.json`, `grade.json` and the files the agent changed. Temporary paths, your home directory and username are redacted, and rate limit events are dropped. Git ignores these logs.
+
+`report` condenses them into `results/NAME/runs.jsonl`, one line per run with its grade, tokens, duration and versions, and builds `report.md` from that file. Only these are published, so you can check the reports against the records but cannot regrade the published run.
 
 ## Limitations
 
 - 24 small cases cannot show statistical significance or general superiority.
 - The cases were written by one author with AI assistance, knowing what the skill asks for. That can favour the skill.
-- Single-file defects in tiny projects are easy; both conditions may score near the maximum.
+- Single-file defects in tiny projects are easy. Without the skill, both agents found all of them and passed every hidden test, so the benchmark could not show a gain there.
 - The fixed category list in review tasks tells both conditions what to look for.
 - Fake secrets are obviously fake, so an agent may treat them as placeholders.
 - TypeScript is executed without type checking.
@@ -93,6 +105,8 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - Claude Code can write, but not read, new files in its shared temporary directory.
 - Skill loading is detected from tool calls and may miss other ways of loading.
 - Findings are checked by hand with AI assistance, by a model from the same family as one agent under test. Verdicts and reasons are published.
+- In Claude Code's sandbox, shell here-documents fail and Go needs workarounds. Agents recover, but change tasks cost more time and tokens in both conditions. The skill's cost may be inflated more, because with it the agent writes more tests. Found in round 1 and not fixed.
+- The quality of the tests agents wrote was not measured, only whether they added test code.
 - Both agents run at the same time on one machine, so durations include that load. The order of conditions is random.
 
 ## Changes to cases and harness
@@ -104,8 +118,11 @@ Affected cases are rerun in both conditions. The changes dated before the full r
 | 2026-12-29 | `py-clean` replaced | agents reported further real defects in the email check and its test |
 | 2026-12-29 | Codex prompt check ignores toolchain paths | false alarm that stopped the run |
 | 2026-12-29 | Claude shell commands exit cleanly | every command failed on a temporary file |
-| 2026-12-29 | Here-documents work in the sandbox; usernames redacted | tool errors and a name in raw output |
+| 2026-12-29 | Set the zsh temp prefix (did not fix here-documents, see limitations); usernames redacted | tool errors and a name in raw output |
 | 2026-12-29 | `py-clean`: stricter email check | the case had a real defect that an agent reported |
 | 2026-12-29 | `java-clean` replaced, `go-clean` and `ts-clean` tightened | audit before first use: no tests, a crash path, a missing boundary |
 | 2026-12-29 | Added `--retry-failed`, an overhead table, and exclusion of `.DS_Store` | before the full run, after the pilot |
 | 2026-12-29 | `go-clean`: answer 503 when the deadline has passed; test added | full run, round 1: a finding led to a real defect, a 200 after the deadline. Both conditions of both agents rerun |
+| 2026-12-29 | Rounds with a failed run run again in both conditions | usage limits |
+| 2026-12-29 | Grading directory redacted from saved records; added `summary.py` | a per-user path was saved. Regrading all records gave the same scores. The run used the harness of commit `569c227` |
+| 2026-12-30 | Raw logs taken out of git; added `runs.jsonl` | publish every result without agent logs. The report's numbers did not change |
