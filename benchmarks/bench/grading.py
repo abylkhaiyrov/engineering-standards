@@ -176,5 +176,8 @@ def run_hidden_tests(
             output += "\ntimed out\n"
         if result.exit_code != 0:
             break
+    # Tracebacks name the temporary directory, which identifies the machine's user.
+    for path in (str(scratch), str(scratch).replace("/private/", "/", 1)):
+        output = output.replace(path, "<grade>")
     passed = set(passed_tests(case.language, output))
     return {"passed": [name for name in case.tests if name in passed], "total": len(case.tests), "output": output}

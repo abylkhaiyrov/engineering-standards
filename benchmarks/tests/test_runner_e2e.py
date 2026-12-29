@@ -81,7 +81,9 @@ class RunnerEndToEndTest(unittest.TestCase):
 
     def test_fails_hidden_tests_when_nothing_changed(self):
         self.fake_run("--case", "double", mode="empty")
-        self.assertEqual(self.record("double/skill-1", "grade.json")["passed"], [])
+        grade = self.record("double/skill-1", "grade.json")
+        self.assertEqual(grade["passed"], [])
+        self.assertIn("<grade>/tree", grade["output"])
 
     def test_stops_when_the_baseline_can_see_the_skill(self):
         code, output = self.fake_run("--case", "planted", mode="leak")
