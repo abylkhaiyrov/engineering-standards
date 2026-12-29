@@ -8,3 +8,11 @@ graphify-out/
 .agents/
 __pycache__/
 skills-lock.json
+
+# Raw agent logs stay local. Git keeps the reports and one line per run.
+benchmarks/results/**
+!benchmarks/results/*/
+!benchmarks/results/*/report.md
+!benchmarks/results/*/runs.jsonl
+!benchmarks/results/*/frozen.json
+!benchmarks/results/*/clean-review.md

@@ -3,6 +3,7 @@ import getpass
 import io
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -152,6 +153,30 @@ class RunnerEndToEndTest(unittest.TestCase):
         grade.write_text("{}")
         code, output = self.invoke("grade", "--out", "t")
         self.assertEqual((code, json.loads(grade.read_text())["passed"]), (0, original), output)
+
+    def test_reports_from_the_compact_records_alone(self):
+        self.fake_run()
+        self.fake_run("--case", "planted", "--resume", "--rerun")
+        self.invoke("report", "--out", "t")
+        results = self.root / "results/t"
+        report_text = (results / "report.md").read_text()
+        self.assertIn("holding 2 runs", report_text)
+        runs = (results / "runs.jsonl").read_text()
+        self.assertEqual(len(runs.splitlines()), 8)
+        for raw in ("session_id", str(Path.home()), "rate_limit"):
+            self.assertNotIn(raw, runs)
+        shutil.rmtree(results / "fake")
+        code, output = self.invoke("report", "--out", "t")
+        self.assertEqual((code, (results / "report.md").read_text()), (0, report_text), output)
+
+    def test_keeps_compact_records_when_raw_ones_are_partial(self):
+        self.fake_run()
+        self.invoke("report", "--out", "t")
+        before = (self.root / "results/t/runs.jsonl").read_text()
+        shutil.rmtree(self.root / "results/t/fake/double")
+        code, output = self.invoke("report", "--out", "t")
+        self.assertEqual((code, "incomplete" in output), (2, True), output)
+        self.assertEqual((self.root / "results/t/runs.jsonl").read_text(), before)
 
     def test_dry_run_executes_nothing(self):
         code, output = self.fake_run("--dry-run", "--runs", "3", "--set", "holdout")

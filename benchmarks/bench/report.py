@@ -5,6 +5,8 @@ import statistics
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence
 
+from . import records as compact
+
 CONDITIONS = ("baseline", "skill")
 NOTICE = "Small sample. No statistical significance or general superiority is claimed."
 
@@ -171,14 +173,15 @@ def _mixed_pairs(records: Sequence[dict]) -> List[str]:
 
 
 def render(results: Path) -> str:
-    records = load_records(results)
+    everything = compact.load(results)
+    records = [r for r in everything if not r["superseded"]]
     if not records:
         raise ValueError(f"no recorded runs in {results}")
     parts = [f"# Benchmark results: {results.name}", "", NOTICE]
     for agent in sorted({r["agent"] for r in records}):
         mine = [r for r in records if r["agent"] == agent]
-        superseded = len(list((results / agent / "superseded").glob("*")))
-        replaced = [json.loads(p.read_text(encoding="utf-8")) for p in (results / agent / "superseded").glob("*/*/meta.json")]
+        replaced = [r for r in everything if r["agent"] == agent and r["superseded"]]
+        superseded = len({r["superseded"] for r in replaced})
         failed = sum(r["status"] == "failed" for r in replaced)
 
         def values(key: str) -> str:

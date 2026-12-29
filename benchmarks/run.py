@@ -12,7 +12,7 @@ from typing import List, Optional
 BENCHMARKS = Path(__file__).resolve().parent
 sys.path.insert(0, str(BENCHMARKS))
 
-from bench import grading, report, runner, sandbox, toolchains  # noqa: E402
+from bench import grading, records, report, runner, sandbox, toolchains  # noqa: E402
 from bench.agents import AGENTS, FakeAgent  # noqa: E402
 from bench.cases import CaseError, load_cases  # noqa: E402
 from bench.validate import validate  # noqa: E402
@@ -46,7 +46,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--retry-failed", action="store_true", help="run pairs with a failed run again")
     run.add_argument("--dry-run", action="store_true")
 
-    for name, text in (("grade", "regrade saved runs"), ("report", "rebuild report.md from saved runs")):
+    for name, text in (("grade", "regrade saved runs"), ("report", "rebuild runs.jsonl and report.md from saved runs")):
         commands.add_parser(name, help=text).add_argument("--out", required=True)
     return parser
 
@@ -118,6 +118,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         results = args.results_dir / args.out
         if args.command == "grade":
             _regrade(results, args.cases_dir)
+        records.export(results, args.cases_dir)
         text = report.render(results)
         (results / "report.md").write_text(text, encoding="utf-8")
         print(results / "report.md")
