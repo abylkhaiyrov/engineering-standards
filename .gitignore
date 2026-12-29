@@ -6,3 +6,5 @@
 graphify-out/
 .claude/
 .agents/
+__pycache__/
+skills-lock.json
