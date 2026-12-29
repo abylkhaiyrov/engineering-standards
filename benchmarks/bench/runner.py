@@ -20,6 +20,7 @@ from .toolchains import Toolchains
 
 CONDITIONS = ("baseline", "skill")
 MAX_FILE_BYTES = 1_000_000
+MAX_CONSECUTIVE_FAILURES = 3
 _SKIP_DIRS = {".claude", ".agents", ".git", "__pycache__"}
 _SKIP_ROOT = {"CLAUDE.md", "AGENTS.md", "out"}
 _MANAGED = ("/Library/Application Support/ClaudeCode", "/etc/claude-code", "/etc/codex/skills")
@@ -209,6 +210,7 @@ class Runner:
             source.rename(self.results / "superseded" / f"{case.id}-{stamp}")
 
     def run(self, jobs: Sequence[Job], seed: int) -> None:
+        failures = 0
         for number, job in enumerate(jobs, 1):
             if self.is_done(job):
                 self.log(f"[{number}/{len(jobs)}] {job.relative}: already recorded")
@@ -217,6 +219,11 @@ class Runner:
             self.log(f"[{number}/{len(jobs)}] {job.relative}: {meta['status']} in {meta['duration_s']}s")
             if meta["status"] == "invalid":
                 raise IsolationError(f"{job.relative}: {meta['error']}")
+            failures = failures + 1 if meta["status"] == "failed" else 0
+            if failures == MAX_CONSECUTIVE_FAILURES:
+                # A lost login or a usage limit would otherwise be recorded against every remaining case.
+                raise RuntimeError(
+                    f"{failures} runs failed in a row, last error: {meta['error']}. Fix the cause, then rerun those cases with --rerun.")
 
     def run_one(self, job: Job, seed: int) -> dict:
         case = job.case

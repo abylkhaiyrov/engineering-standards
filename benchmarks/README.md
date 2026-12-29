@@ -62,7 +62,7 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - Each defect counts once; repeats are duplicates.
 - Ambiguous findings (near a defect, or not the planted one) are listed for manual review and not counted.
 - On clean cases every finding is a false positive; read the list in the report. A clean case is changed only when a finding is a factual defect, never to silence an opinion.
-- A timeout or failed run stays in the totals.
+- A timeout or failed run stays in the totals. Three failures in a row stop the benchmark.
 
 ## Raw data
 

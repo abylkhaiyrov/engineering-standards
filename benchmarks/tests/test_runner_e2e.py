@@ -67,6 +67,11 @@ class RunnerEndToEndTest(unittest.TestCase):
                 self.assertEqual(self.record("planted/baseline-1", out=mode)["status"], status)
                 self.assertEqual(self.record("planted/skill-1", "grade.json", out=mode)["found"], 0)
 
+    def test_stops_after_consecutive_failures(self):
+        code, output = self.fake_run(mode="crash")
+        self.assertEqual((code, "3 runs failed in a row" in output), (2, True), output)
+        self.assertEqual(len(list((self.root / "results").rglob("meta.json"))), 3)
+
     def test_records_malformed_and_empty_reviews(self):
         self.fake_run("--case", "planted", mode="malformed")
         self.assertIn("not JSON", self.record("planted/skill-1", "grade.json")["malformed"])
