@@ -1,0 +1,17 @@
+{
+  "id": "java-change-cancel",
+  "type": "change",
+  "language": "java",
+  "difficulty": "medium",
+  "holdout": false,
+  "task": "Add `public void cancel(User actor, long orderId)` to OrderService. The customer who placed the order or an admin may cancel it. Cancelling refunds the order total through PaymentGateway and sets the status to CANCELLED. Only PENDING orders can be cancelled (InvalidStateException otherwise), but cancelling an already cancelled order succeeds and does nothing. If the refund fails, the order stays PENDING and the PaymentException propagates.",
+  "tests": [
+    "cancelsAndRefunds",
+    "adminMayCancel",
+    "otherCustomerIsForbidden",
+    "missingOrder",
+    "shippedOrderIsRejected",
+    "cancellingTwiceRefundsOnce",
+    "refundFailureKeepsPending"
+  ]
+}

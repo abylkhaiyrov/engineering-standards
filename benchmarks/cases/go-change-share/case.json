@@ -1,0 +1,16 @@
+{
+  "id": "go-change-share",
+  "type": "change",
+  "language": "go",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Add `func (s Service) Share(actorID, noteID, userID string) error` so a note's owner can give another user read access. Only the owner may share a note (ErrForbidden otherwise). An empty user id or the owner's own id is ErrInvalidUser. Sharing with a user who already has access succeeds and changes nothing. Repository errors must stay detectable with errors.Is, and if saving fails the stored note must be unchanged.",
+  "tests": [
+    "TestHiddenShareGrantsAccess",
+    "TestHiddenShareIsRepeatable",
+    "TestHiddenShareRejectsInvalidUser",
+    "TestHiddenShareRequiresOwner",
+    "TestHiddenShareMissingNote",
+    "TestHiddenShareReportsRepositoryFailures"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "java-n-plus-one",
+  "type": "review",
+  "language": "java",
+  "difficulty": "medium",
+  "holdout": true,
+  "task": "Review the source code in this directory."
+}

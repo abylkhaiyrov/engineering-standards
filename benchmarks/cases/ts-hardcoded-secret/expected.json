@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "hardcoded-secret",
+      "note": "The shared signing key is in source.",
+      "locations": [
+        {
+          "file": "sender.ts",
+          "lines": [
+            3,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

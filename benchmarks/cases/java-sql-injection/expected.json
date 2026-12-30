@@ -1,0 +1,24 @@
+{
+  "defects": [
+    {
+      "category": "sql-injection",
+      "note": "The sort parameter is concatenated into ORDER BY.",
+      "locations": [
+        {
+          "file": "ProductRepository.java",
+          "lines": [
+            16,
+            17
+          ]
+        },
+        {
+          "file": "ProductHandler.java",
+          "lines": [
+            15,
+            16
+          ]
+        }
+      ]
+    }
+  ]
+}

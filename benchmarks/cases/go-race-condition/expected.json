@@ -1,0 +1,17 @@
+{
+  "defects": [
+    {
+      "category": "race-condition",
+      "note": "Availability check and decrement take the lock separately.",
+      "locations": [
+        {
+          "file": "inventory.go",
+          "lines": [
+            31,
+            38
+          ]
+        }
+      ]
+    }
+  ]
+}

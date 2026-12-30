@@ -1,0 +1,8 @@
+{
+  "id": "ts-weak-test",
+  "type": "review",
+  "language": "typescript",
+  "difficulty": "medium",
+  "holdout": true,
+  "task": "Review the source code in this directory."
+}

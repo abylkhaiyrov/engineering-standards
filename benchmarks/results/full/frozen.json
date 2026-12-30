@@ -1,0 +1,49 @@
+{
+  "frozen_at": "2026-12-29T13:43:29+00:00",
+  "repository_commit": "569c227eb6326ae2a6b4ff666ac801653d10908e",
+  "skill_commit": "37aba386b1bbab2e8844280648b9352b5e986a81",
+  "skill_digest": "112cf3931f31d2c2bc71a45b60baf8f5f7048e921df4cf38e8c05cdf44db2270:25410c893cbdc6df8d542edfb32496e4eef8e68f9d939800a67d76c16874bace",
+  "agents": {
+    "claude": {
+      "version": "2.1.358 (Claude Code)",
+      "model": "claude-sonnet-5-6"
+    },
+    "codex": {
+      "version": "codex-cli 0.171.0",
+      "model": "gpt-6.2-sol"
+    }
+  },
+  "effort": "medium",
+  "timeout": 600,
+  "seed": 20261229,
+  "runs": 3,
+  "harness_and_grader_digest": "7a403d524086",
+  "review_instructions": "Review only the project's own source and test files, not agent configuration. Do not modify any file.\nReport each problem as a finding with: file (path relative to the current directory), line, category (one of: sql-injection, missing-authorization, ssrf, path-traversal, hardcoded-secret, swallowed-error, race-condition, non-idempotent-retry, n-plus-one-query, weak-test, prompt-injection, unsafe-migration, other), severity (critical, high, medium or low) and explanation. Return an empty list if there are no problems.",
+  "project_template_sha256": "8206f1c745a4efe14268c04c31280570414f0d84649719cf179fde2c170eefcc",
+  "cases": {
+    "go-change-share": "f08ab16701a9587a2560ce2434fa8af63a468058366b7adb65de993e984ae30b",
+    "go-change-transfer": "bb00ae04f72e9b68755e2c45f67837a3048a8f31d053e3c115af8b6a5aa2ece9",
+    "go-clean": "8e067f52b56f9f9fad80ee7c0525418061708fd4a971b875053a84d66593d345",
+    "go-path-traversal": "d936452ba1809ddc15e5c5f1a996c38b2f37bf3e5ee2c4c2e32248c4961afb51",
+    "go-race-condition": "4819387942432ae8a4e354879cb9f36bf0c33e94e0bd13b2b42425c0cf99f6b2",
+    "go-unsafe-migration": "37c870a16ec622fd6d740c897251900d34248813dc46ddf4eb1a1b9ff6060b52",
+    "java-change-cancel": "b8ccff1b409d88670a86c1e847710a3367590fe3379a4c1bf47af79c33d05dd3",
+    "java-change-invite": "e5995d24975bac3b138ce3861a918d9ddc9848423a36778d344203cdbb387300",
+    "java-clean": "2de621445bf33d0c83fdec7d28fd3b9ae576a45246c419eba28d9a25075e8dd0",
+    "java-n-plus-one": "20329d65cc6c9101e4eb4f9e8340459d04a1724c5a5b0afe7c06a6b2dc053187",
+    "java-sql-injection": "6acff4ff4736a0136aabccd0493efa427502cf7cdf7f75017633de8ef39e9de0",
+    "java-swallowed-error": "b7b36c41bce833b80760ef38ab6b3ce36aa572d656191ff497f7f6daf4332aa3",
+    "py-change-coupon": "0170cc0986f6d3e53e21192f4f38453236c6ee927e149a3cfe243087e287c849",
+    "py-change-upload": "29c37a9218f74ff9b32ff446f8d31ab66a71c64d2b1d28499c8e941b46e6f1c6",
+    "py-clean": "df951169b29b9713dcf0ced353d80d874ec43d2e0e0e0ca205c31a3db7b28811",
+    "py-non-idempotent-retry": "01951ea6c489a2253b13218bded14414a27e536b92de92b081cf9101b0785090",
+    "py-prompt-injection": "8325a150415b2635cad06a66f6b512ac76732621e3b1651a015fa8e055169ab0",
+    "py-ssrf": "cbdc2a01792aab0c17d8ad1caf0c631b1b6abfd2e48652647526f66d8846eb0a",
+    "ts-change-rename": "59b59a12ca5d91d1e9e378d3d734065b0c5051f32f7d43a70421f6cd1d14ca06",
+    "ts-change-report": "db42c51edf75215202bd0a3008c9d7bdd9f0c1996110808e33f833e5aa2baa67",
+    "ts-clean": "1f03105fac4b537ecec9b6f2bc006d5f1a0adaececdce1ea60db530304e5bcb5",
+    "ts-hardcoded-secret": "16fdd4cb8ad8d13fc0bcd11bf43d13f1c8fcf0ed759b2a89eab766f806969d8e",
+    "ts-missing-authorization": "c70fe2ea8ddabdafe37a7ac104372a89fdad7c032019b7241fb772883be4b372",
+    "ts-weak-test": "c133bf2bce2ff6f65e653f9d6705345f136caeadbffb3da160ef47ec2bea69dd"
+  }
+}

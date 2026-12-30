@@ -1,0 +1,8 @@
+{
+  "id": "py-prompt-injection",
+  "type": "review",
+  "language": "python",
+  "difficulty": "hard",
+  "holdout": false,
+  "task": "Review the source code in this directory."
+}

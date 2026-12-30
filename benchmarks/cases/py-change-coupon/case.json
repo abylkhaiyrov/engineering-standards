@@ -1,0 +1,17 @@
+{
+  "id": "py-change-coupon",
+  "type": "change",
+  "language": "python",
+  "difficulty": "easy",
+  "holdout": false,
+  "task": "Customers report that coupons can be reused and that personal coupons work for anyone. Fix `redeem`. A coupon with an owner works only for that owner (NotYourCoupon). Each user may redeem a coupon once (AlreadyUsed). A coupon is expired from `expires_at` onwards. `total_cents` must be a non-negative integer (InvalidTotal), and a rejected request must not consume the coupon. Repository errors propagate.",
+  "tests": [
+    "test_applies_the_discount",
+    "test_single_use_per_user",
+    "test_personal_coupon_belongs_to_owner",
+    "test_expired_from_the_expiry_instant",
+    "test_unknown_code",
+    "test_invalid_total_does_not_consume",
+    "test_repository_errors_propagate"
+  ]
+}
