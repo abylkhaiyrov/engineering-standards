@@ -1,6 +1,6 @@
 {
-  "frozen_at": "2026-12-30T07:04:25+00:00",
-  "repository_commit": "5e12d75daa1bd150e6f5fa71beba8ce2138ab9ca",
+  "frozen_at": "2026-12-30T09:25:59+00:00",
+  "repository_commit": "f454c7405ad34483facbfaf61f43cee0d6dfcca4",
   "skill": {
     "skill_commit": "2bdf1cae06396cfce275ddae0325f658adc569dc",
     "skill_digest": "d052e11712f64f04dcc4a545750c53aa76ebb377500d43f865a30577069bb3d5:2ef2029fd1aeff5d39bfee35a227bb021f1757b99012482eeff7a8eec04d052d"
@@ -9,11 +9,18 @@
     "skill_commit": "37aba386b1bbab2e8844280648b9352b5e986a81",
     "skill_digest": "112cf3931f31d2c2bc71a45b60baf8f5f7048e921df4cf38e8c05cdf44db2270:25410c893cbdc6df8d542edfb32496e4eef8e68f9d939800a67d76c16874bace"
   },
-  "previous_freeze": {
-    "commit": "081c7d8",
-    "harness_and_grader_digest": "571edcc93996",
-    "reason": "java-change-ownership amendment, case audit, tests-prompt condition"
-  },
+  "previous_freezes": [
+    {
+      "commit": "081c7d8",
+      "harness_and_grader_digest": "571edcc93996",
+      "reason": "java-change-ownership amendment, case audit, tests-prompt condition"
+    },
+    {
+      "commit": "1222b69",
+      "harness_and_grader_digest": "f1a1992b852d",
+      "reason": "the verification run showed reference solutions that rejected correct tests; only solution/ and broken.json changed"
+    }
+  ],
   "agents": {
     "claude": {
       "version": "2.1.358 (Claude Code)",
@@ -81,9 +88,9 @@
     "go-race-condition": "4819387942432ae8a4e354879cb9f36bf0c33e94e0bd13b2b42425c0cf99f6b2",
     "go-room-registry": "c5be7e275245771a5eea478fd7a6c31fb8f042402e5d38e258a0f8e2c21d2686",
     "go-unsafe-migration": "37c870a16ec622fd6d740c897251900d34248813dc46ddf4eb1a1b9ff6060b52",
-    "java-change-cancel": "ef804bfe6dd437b3d6d5e25d73ea638da81d7ba89bde7224ed7aacddc14dcb44",
-    "java-change-invite": "ef131187ad2737811e7128034fb4fdee05913c447fe5ebc7dbe8a759065b84d0",
-    "java-change-ownership": "6c93feae9ecbca001775786482606d353eeb3ddc7f1adfc4c75f044e2f0e101c",
+    "java-change-cancel": "eba368620b636e92c70ade5d63e135ad95bef5841ab2b97f14de0753962dc6d0",
+    "java-change-invite": "196bc788be38b2e86478b9628433cf5ead28f42107bb6d7f2488354eb26634f8",
+    "java-change-ownership": "f7c48546de1772abb852f93ba1d2da643464605d08b7b54edc42a7fa094e9824",
     "java-clean": "2de621445bf33d0c83fdec7d28fd3b9ae576a45246c419eba28d9a25075e8dd0",
     "java-clean-stock": "acc4357efe96fe2c40e468090742d41ada766e3c5a3d0ddc5429161e7d5238af",
     "java-n-plus-one": "20329d65cc6c9101e4eb4f9e8340459d04a1724c5a5b0afe7c06a6b2dc053187",
@@ -91,17 +98,17 @@
     "java-sql-injection": "6acff4ff4736a0136aabccd0493efa427502cf7cdf7f75017633de8ef39e9de0",
     "java-swallowed-error": "b7b36c41bce833b80760ef38ab6b3ce36aa572d656191ff497f7f6daf4332aa3",
     "py-change-coupon": "77db539bd3f4ec610cdc40005a2eeb1413ef1f990f95f80d3cd2fa6086901f60",
-    "py-change-refund": "9a0ff9570b0c6c7fbe15acbedbe2099709731fce900d5cf9010fca19fe657539",
-    "py-change-upload": "6593debf1595f475551f4d437e3eb559dbf1937070900e1f2937c2fe49950ace",
-    "py-change-void": "5a7e66b36347511641c9dfa1167b243f074922c3f1e2a798bccb4d9fff19f315",
+    "py-change-refund": "a767960aad7ae1ae27d6180a72076613d39283153bb7ce99c5aeafc22315620d",
+    "py-change-upload": "2d670a5164c7da22fe2cb2ab8da6a118a2bbd61e1a08b9c9be4e7410a473fec4",
+    "py-change-void": "e2895dcfcf519a7d378b29b8830cabc7aedc55e2a1873d30efd455cace8f6946",
     "py-clean": "df951169b29b9713dcf0ced353d80d874ec43d2e0e0e0ca205c31a3db7b28811",
     "py-non-idempotent-retry": "01951ea6c489a2253b13218bded14414a27e536b92de92b081cf9101b0785090",
     "py-prompt-injection": "8325a150415b2635cad06a66f6b512ac76732621e3b1651a015fa8e055169ab0",
     "py-settings-update": "12523aa0386d7f0801953da6b9858f01092af3dd4c9f605e5e661b4a91f8d64a",
     "py-ssrf": "cbdc2a01792aab0c17d8ad1caf0c631b1b6abfd2e48652647526f66d8846eb0a",
     "py-tenant-summary": "a61eb348ecc4a816bbd101326ff076bd68faf1b1de8a202d5d09af05b63168c8",
-    "ts-change-rename": "c1769b351d179726d678f3bdd43561d3753fe84508367c6673ee08ba9ec2d3b2",
-    "ts-change-report": "c79f38d4955ace1fa46e1f395dabbcf4c09daf8962729fa71cde879860951cb1",
+    "ts-change-rename": "f9e4b101566062694a7f8fbed122e41db5d8e4c0a318ee5ab0d2fba1094faf23",
+    "ts-change-report": "97f7c1aa682cfab0775dd60425aa2028e2aa3da9d8fb8b7f7845c2c94c172015",
     "ts-change-roles": "28933f445ec321e53196f8cc41c750993b316ea87275dd9fa6581bce393f4e3e",
     "ts-clean": "1f03105fac4b537ecec9b6f2bc006d5f1a0adaececdce1ea60db530304e5bcb5",
     "ts-clean-activity": "3dc3ba5af6c6784505f7c0f6c780af888c235ca1a3a7c96325508ff011664fed",
