@@ -48,7 +48,11 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--dry-run", action="store_true")
 
     for name, text in (("grade", "regrade saved runs"), ("report", "rebuild runs.jsonl and report.md from saved runs")):
-        commands.add_parser(name, help=text).add_argument("--out", required=True)
+        command = commands.add_parser(name, help=text)
+        command.add_argument("--out", required=True)
+        if name == "grade":
+            command.add_argument("--loopback", action="store_true",
+                                 help="let the agent's tests use loopback; read them first")
     return parser
 
 
@@ -95,14 +99,14 @@ def _run(args: argparse.Namespace) -> None:
     bench.run(jobs, seed)
 
 
-def _regrade(results: Path, cases_dir: Path) -> None:
+def _regrade(results: Path, cases_dir: Path, loopback: bool) -> None:
     cases = {case.id: case for case in load_cases(cases_dir)}
     tools = toolchains.detect()
     for record in report.load_records(results):
         directory = results / record["agent"] / record["case"] / f"{record['condition']}-{record['run']}"
         agent = AGENTS[record["agent"]]("", record["model"], record["effort"], tools)
         meta = {key: value for key, value in record.items() if key != "grade"}
-        grade = runner.grade_record(cases[record["case"]], agent, directory, meta, tools)
+        grade = runner.grade_record(cases[record["case"]], agent, directory, meta, tools, loopback)
         runner._write_json(directory / "grade.json", grade)
 
 
@@ -121,7 +125,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         results = args.results_dir / args.out
         if args.command == "grade":
-            _regrade(results, args.cases_dir)
+            _regrade(results, args.cases_dir, args.loopback)
         records.export(results, args.cases_dir)
         text = report.render(results)
         (results / "report.md").write_text(text, encoding="utf-8")

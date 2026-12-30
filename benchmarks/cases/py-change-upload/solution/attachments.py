@@ -60,7 +60,7 @@ def save_attachment(user, ticket_id, filename, data, tickets, records, storage) 
     if "/" in filename or "\\" in filename or not filename.lower().endswith(ALLOWED_EXTENSIONS):
         raise InvalidAttachment("file name is not allowed")
     # A colon is a Windows drive or stream separator; ".png" is an extension without a name.
-    if ":" in filename or not os.path.splitext(filename)[1]:
+    if ":" in filename or not os.path.splitext(filename.strip())[1]:
         raise InvalidAttachment("file name is not allowed")
     if any(unicodedata.category(char) == "Cc" for char in filename):
         raise InvalidAttachment("file name is not allowed")

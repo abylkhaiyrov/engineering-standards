@@ -237,7 +237,7 @@ def _suite_commands(language: str, tree: Path, tools: Toolchains) -> List[List[s
 
 def grade_agent_tests(
     case: Case, changed: Optional[Path], deleted: Sequence[str], scratch: Path, tools: Toolchains,
-    sandboxed: bool, timeout: float = 120,
+    sandboxed: bool, timeout: float = 120, loopback: bool = False,
 ) -> Dict[str, object]:
     """Run the agent's tests against the correct solution and against each broken version of it."""
     written = sorted(
@@ -263,7 +263,7 @@ def grade_agent_tests(
         output = ""
         for command in _suite_commands(case.language, tree, tools):
             if sandboxed:
-                command = sandbox.wrap(command, scratch / label, tools.read_roots)
+                command = sandbox.wrap(command, scratch / label, tools.read_roots, loopback)
             result = process.run(command, tree, run_env(tools, tmp), timeout)
             output += result.stdout + result.stderr
             if result.exit_code != 0:

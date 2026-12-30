@@ -47,6 +47,11 @@ class AgentTestGradingTest(Base):
         result = self.grade({"tests/test_app.py": GOOD_TEST, "app.py": "def double(value):\n    return 0\n"})
         self.assertEqual((result["valid"], len(result["caught"]), result["total"]), (True, 5, 5))
 
+    def test_a_suite_may_import_its_neighbours_relatively(self):
+        test = GOOD_TEST.replace("import double\n", "import double\nfrom .fakes import TEXT\n").replace("'a'", "TEXT")
+        result = self.grade({"test/test_app.py": test, "test/fakes.py": "TEXT = 'a'\n"})
+        self.assertEqual((result["valid"], len(result["caught"])), (True, 5), result["output"])
+
     def test_a_suite_that_fails_on_correct_code_catches_nothing(self):
         result = self.grade({"test_app.py": GOOD_TEST.replace("10)", "11)")})
         self.assertEqual((result["valid"], result["caught"]), (False, []))

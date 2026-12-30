@@ -58,5 +58,5 @@ async function apply(deps: Deps, actorId: string, orgId: string, userId: string,
   const updated = { ...target, role: role as Member["role"] };
   await deps.members.save(updated);
   await deps.audit.record(actorId, `role:${role}`, userId);
-  return updated;
+  return (await deps.members.find(orgId, userId))!;
 }

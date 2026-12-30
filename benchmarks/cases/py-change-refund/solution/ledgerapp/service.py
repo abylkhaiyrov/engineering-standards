@@ -30,7 +30,7 @@ class PaymentService:
         payment = self.get(actor, payment_id)
         if actor.role not in _REFUNDERS:
             raise Forbidden(payment_id)
-        previous = self._refunds.list_for(payment_id)
+        previous = list(self._refunds.list_for(payment_id))
         for refund in previous:
             if refund.request_id == request_id:
                 return refund

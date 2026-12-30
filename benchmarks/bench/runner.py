@@ -160,7 +160,9 @@ def _write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def grade_record(case: Case, agent: Agent, directory: Path, meta: dict, tools: Toolchains) -> dict:
+def grade_record(
+    case: Case, agent: Agent, directory: Path, meta: dict, tools: Toolchains, loopback: bool = False,
+) -> dict:
     outcome = agent.parse((directory / "output.jsonl").read_text(encoding="utf-8"), meta["condition"])
     if case.type == "review":
         malformed = None
@@ -180,7 +182,8 @@ def grade_record(case: Case, agent: Agent, directory: Path, meta: dict, tools: T
     if case.mutants:
         with tempfile.TemporaryDirectory(prefix="g-") as scratch:
             result["mutants"] = grading.grade_agent_tests(
-                case, directory / "changed", meta["deleted"], Path(scratch).resolve(), tools, sandboxed=sandboxed)
+                case, directory / "changed", meta["deleted"], Path(scratch).resolve(), tools, sandboxed=sandboxed,
+                loopback=loopback)
     return result
 
 

@@ -20,7 +20,7 @@ class InvoiceService:
             raise InvoiceNotFound(invoice_id)
         return invoice
 
-    def void(self, actor, invoice_id, reason):
+    def void(self, actor, invoice_id, reason=None):
         with self._lock:
             return self._void(actor, invoice_id, reason)
 
@@ -39,4 +39,4 @@ class InvoiceService:
         voided = replace(invoice, status="void", void_reason=cleaned)
         self._invoices.save(voided)
         self._audit.record(actor.id, "void", invoice_id)
-        return voided
+        return self.get(actor, invoice_id)
