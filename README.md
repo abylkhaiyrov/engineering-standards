@@ -20,7 +20,9 @@ cd engineering-standards
 
 It installs to `~/.claude/skills` (or under `$CLAUDE_CONFIG_DIR`) and `~/.agents/skills`. To update, run `git pull` and rerun it. A different installed copy is replaced only after you confirm or pass `--force`, and it is backed up first.
 
-## Results
+## Results (v0.1)
+
+These numbers are for v0.1. The skill in this branch is v0.2, which has no published results yet.
 
 **The skill did not improve any measured result, and it cost more tokens and time. The quality of the tests the agents wrote was not measured.**
 
@@ -76,9 +78,9 @@ To require it in a project, copy the block from [templates/agent-instructions.md
 
 ## What it checks
 
-- **Changes:** understand, plan, implement with tests, run the project's checks, report what was and was not verified.
-- **Reviews:** no edits; findings ordered by severity, each with file, line, impact and fix.
-- **Domains, loaded when relevant:** [security](skills/engineering-standards/references/security.md), [testing](skills/engineering-standards/references/testing.md), [architecture](skills/engineering-standards/references/architecture.md), [backend](skills/engineering-standards/references/backend.md), [frontend](skills/engineering-standards/references/frontend.md), [AI and ML](skills/engineering-standards/references/ai-ml.md), [DevOps](skills/engineering-standards/references/devops.md).
+- **Changes:** only the requested behavior, with unit and end-to-end tests, and a short report of what was and was not verified.
+- **Reviews:** no edits; findings with file, line, impact, fix and severity. Missing tests are mentioned once.
+- **Domains, loaded only for a concrete risk:** [security](skills/engineering-standards/references/security.md), [testing](skills/engineering-standards/references/testing.md), [architecture](skills/engineering-standards/references/architecture.md), [backend](skills/engineering-standards/references/backend.md), [frontend](skills/engineering-standards/references/frontend.md), [AI and ML](skills/engineering-standards/references/ai-ml.md), [DevOps](skills/engineering-standards/references/devops.md).
 - **Always:** no unrun checks reported as passed, no weakened tests, no secrets in code, no destructive operations without approval, no invented APIs, no swallowed errors.
 
 ## Contributing
