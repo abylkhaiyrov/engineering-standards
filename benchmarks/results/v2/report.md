@@ -10,10 +10,10 @@ Agent 2.1.358 (Claude Code); model claude-sonnet-5-6; effort medium; skill commi
 
 | Criterion | Cases | baseline | skill | Result |
 |---|---|---|---|---|
-| Finds more defects or catches more broken versions | all | found 44/72, caught 80/195 | found 44/72, caught 188/195 | pass |
+| Finds more defects or catches more broken versions | all | found 44/72, caught 80/195 | found 44/72, caught 193/195 | pass |
 | No more findings on clean cases | all | 0 | 0 | pass |
 | Input tokens at most +25% | all | 122544 | 154360 (+26%) | FAIL |
-| Finds more defects or catches more broken versions | holdout | found 24/52, caught 15/60 | found 24/52, caught 55/60 | pass |
+| Finds more defects or catches more broken versions | holdout | found 24/52, caught 15/60 | found 24/52, caught 60/60 | pass |
 | No more findings on clean cases | holdout | 0 | 0 | pass |
 | Input tokens at most +25% | holdout | 160831 | 209807 (+30%) | FAIL |
 
@@ -24,9 +24,9 @@ Benefit: no.
 | Metric | baseline | tests-prompt | skill |
 |---|---|---|---|
 | Runs | 39 | 39 | 39 |
-| Broken versions caught | 80/195 (41%) | 120/195 (62%) | 188/195 (96%) |
+| Broken versions caught | 80/195 (41%) | 170/195 (87%) | 193/195 (99%) |
 | Runs without new tests | 21/39 (54%) | 0/39 (0%) | 0/39 (0%) |
-| Runs whose tests fail on correct code | 0/39 (0%) | 15/39 (38%) | 1/39 (3%) |
+| Runs whose tests fail on correct code | 0/39 (0%) | 5/39 (13%) | 0/39 (0%) |
 | Hidden tests passed | 258/258 (100%) | 258/258 (100%) | 258/258 (100%) |
 | Mean input tokens per run | 156207 | 172145 | 181732 |
 | Mean output tokens per run | 6914 | 10594 | 9205 |
@@ -37,8 +37,8 @@ Benefit: no.
 
 | Cases | baseline | tests-prompt | skill | Skill against tests-prompt |
 |---|---|---|---|---|
-| all | 80/195 | 120/195 | 188/195 | more |
-| holdout | 15/60 | 15/60 | 55/60 | more |
+| all | 80/195 | 170/195 | 193/195 | more |
+| holdout | 15/60 | 45/60 | 60/60 | more |
 
 The skill's tests catch more broken versions than the one-line prompt: its effect on tests is confirmed.
 
@@ -82,9 +82,9 @@ The skill's tests catch more broken versions than the one-line prompt: its effec
 | Malformed review output | 0 | 0 |
 | Reviews that modified files | 0 | 0 |
 | Skill observed loading | 0/31 (0%) | 31/31 (100%) |
-| Broken versions caught by the agent's tests | 15/60 (25%) | 55/60 (92%) |
+| Broken versions caught by the agent's tests | 15/60 (25%) | 60/60 (100%) |
 | Change runs without new tests | 9/12 (75%) | 0/12 (0%) |
-| Change runs whose tests fail on correct code | 0/12 (0%) | 1/12 (8%) |
+| Change runs whose tests fail on correct code | 0/12 (0%) | 0/12 (0%) |
 
 ### Overhead
 
@@ -148,13 +148,13 @@ Mean per run, baseline -> skill, over rounds where both reported usage. Input in
 | py-change-coupon | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 117354 | 6323 | 39 | ok |
 | py-change-refund | change | no | baseline | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 114095 | 7342 | 44 | ok |
 | py-change-refund | change | no | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 123444 | 9065 | 54 | ok |
-| py-change-refund | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 5/15 (33%) | 130474 | 10412 | 62 | ok |
+| py-change-refund | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 130474 | 10412 | 62 | ok |
 | py-change-upload | change | no | baseline | 3 | - | - | - | 24/24 (100%) | 10/15 (67%) | 109616 | 4904 | 36 | ok |
 | py-change-upload | change | no | skill | 3 | - | - | - | 24/24 (100%) | 15/15 (100%) | 164425 | 8364 | 56 | ok |
-| py-change-upload | change | no | tests-prompt | 3 | - | - | - | 24/24 (100%) | 5/15 (33%) | 188127 | 8681 | 56 | ok |
+| py-change-upload | change | no | tests-prompt | 3 | - | - | - | 24/24 (100%) | 15/15 (100%) | 188127 | 8681 | 56 | ok |
 | py-change-void | change | yes | baseline | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 113647 | 6794 | 43 | ok |
-| py-change-void | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 10/15 (67%) | 132029 | 9147 | 52 | ok |
-| py-change-void | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 5/15 (33%) | 146435 | 10034 | 59 | ok |
+| py-change-void | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 132029 | 9147 | 52 | ok |
+| py-change-void | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 146435 | 10034 | 59 | ok |
 | py-clean | clean | no | baseline | 3 | - | 0 | 0 | - | - | 66712 | 436 | 9 | ok |
 | py-clean | clean | no | skill | 3 | - | 0 | 0 | - | - | 71314 | 736 | 10 | ok |
 | py-non-idempotent-retry | planted | no | baseline | 1 | 1/1 (100%) | - | 0 | - | - | 48415 | 617 | 8 | ok |
@@ -172,10 +172,10 @@ Mean per run, baseline -> skill, over rounds where both reported usage. Input in
 | ts-change-rename | change | no | tests-prompt | 3 | - | - | - | 15/15 (100%) | 5/15 (33%) | 131348 | 10266 | 54 | ok |
 | ts-change-report | change | yes | baseline | 3 | - | - | - | 18/18 (100%) | 0/15 (0%) | 131381 | 4715 | 33 | ok |
 | ts-change-report | change | yes | skill | 3 | - | - | - | 18/18 (100%) | 15/15 (100%) | 158207 | 6871 | 39 | ok |
-| ts-change-report | change | yes | tests-prompt | 3 | - | - | - | 18/18 (100%) | 0/15 (0%) | 132294 | 9527 | 50 | ok |
+| ts-change-report | change | yes | tests-prompt | 3 | - | - | - | 18/18 (100%) | 15/15 (100%) | 132294 | 9527 | 50 | ok |
 | ts-change-roles | change | yes | baseline | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 182252 | 8743 | 52 | ok |
 | ts-change-roles | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 157025 | 9121 | 54 | ok |
-| ts-change-roles | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 5/15 (33%) | 161415 | 13882 | 78 | ok |
+| ts-change-roles | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 10/15 (67%) | 161415 | 13882 | 78 | ok |
 | ts-clean | clean | no | baseline | 3 | - | 0 | 0 | - | - | 54683 | 439 | 7 | ok |
 | ts-clean | clean | no | skill | 3 | - | 0 | 0 | - | - | 70977 | 784 | 11 | ok |
 | ts-clean-activity | clean | no | baseline | 3 | - | 0 | 0 | - | - | 69075 | 722 | 11 | ok |
@@ -272,10 +272,10 @@ Agent codex-cli 0.171.0; model gpt-6.2-sol; effort medium; skill commit 2bdf1cae
 
 | Criterion | Cases | baseline | skill | Result |
 |---|---|---|---|---|
-| Finds more defects or catches more broken versions | all | found 48/72, caught 36/195 | found 53/72, caught 130/195 | pass |
+| Finds more defects or catches more broken versions | all | found 48/72, caught 51/195 | found 53/72, caught 150/195 | pass |
 | No more findings on clean cases | all | 18 | 18 | pass |
 | Input tokens at most +25% | all | 117580 | 136294 (+16%) | pass |
-| Finds more defects or catches more broken versions | holdout | found 28/52, caught 0/60 | found 33/52, caught 30/60 | pass |
+| Finds more defects or catches more broken versions | holdout | found 28/52, caught 15/60 | found 33/52, caught 45/60 | pass |
 | No more findings on clean cases | holdout | 10 | 11 | FAIL |
 | Input tokens at most +25% | holdout | 155184 | 170162 (+10%) | pass |
 
@@ -286,9 +286,9 @@ Benefit: no.
 | Metric | baseline | tests-prompt | skill |
 |---|---|---|---|
 | Runs | 39 | 39 | 39 |
-| Broken versions caught | 36/195 (18%) | 128/195 (66%) | 130/195 (67%) |
+| Broken versions caught | 51/195 (26%) | 163/195 (84%) | 150/195 (77%) |
 | Runs without new tests | 28/39 (72%) | 0/39 (0%) | 2/39 (5%) |
-| Runs whose tests fail on correct code | 3/39 (8%) | 12/39 (31%) | 11/39 (28%) |
+| Runs whose tests fail on correct code | 0/39 (0%) | 5/39 (13%) | 7/39 (18%) |
 | Hidden tests passed | 258/258 (100%) | 258/258 (100%) | 258/258 (100%) |
 | Mean input tokens per run | 143455 | 193067 | 170819 |
 | Mean output tokens per run | 2851 | 4808 | 3138 |
@@ -299,10 +299,10 @@ Benefit: no.
 
 | Cases | baseline | tests-prompt | skill | Skill against tests-prompt |
 |---|---|---|---|---|
-| all | 36/195 | 128/195 | 130/195 | more |
-| holdout | 0/60 | 20/60 | 30/60 | more |
+| all | 51/195 | 163/195 | 150/195 | fewer |
+| holdout | 15/60 | 50/60 | 45/60 | fewer |
 
-The skill's tests catch more broken versions than the one-line prompt: its effect on tests is confirmed.
+The skill's tests do not catch more broken versions than the one-line prompt: its effect on tests is not confirmed.
 
 ### Development cases
 
@@ -322,9 +322,9 @@ The skill's tests catch more broken versions than the one-line prompt: its effec
 | Malformed review output | 0 | 0 |
 | Reviews that modified files | 0 | 0 |
 | Skill observed loading | 0/59 (0%) | 59/59 (100%) |
-| Broken versions caught by the agent's tests | 36/135 (27%) | 100/135 (74%) |
+| Broken versions caught by the agent's tests | 36/135 (27%) | 105/135 (78%) |
 | Change runs without new tests | 19/27 (70%) | 0/27 (0%) |
-| Change runs whose tests fail on correct code | 0/27 (0%) | 7/27 (26%) |
+| Change runs whose tests fail on correct code | 0/27 (0%) | 6/27 (22%) |
 
 ### Holdout cases
 
@@ -344,9 +344,9 @@ The skill's tests catch more broken versions than the one-line prompt: its effec
 | Malformed review output | 0 | 0 |
 | Reviews that modified files | 0 | 0 |
 | Skill observed loading | 0/31 (0%) | 31/31 (100%) |
-| Broken versions caught by the agent's tests | 0/60 (0%) | 30/60 (50%) |
+| Broken versions caught by the agent's tests | 15/60 (25%) | 45/60 (75%) |
 | Change runs without new tests | 9/12 (75%) | 2/12 (17%) |
-| Change runs whose tests fail on correct code | 3/12 (25%) | 4/12 (33%) |
+| Change runs whose tests fail on correct code | 0/12 (0%) | 1/12 (8%) |
 
 ### Overhead
 
@@ -388,8 +388,8 @@ Mean per run, baseline -> skill, over rounds where both reported usage. Input in
 | java-change-cancel | change | no | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 155050 | 2762 | 67 | ok |
 | java-change-cancel | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 179154 | 4434 | 98 | ok |
 | java-change-invite | change | yes | baseline | 3 | - | - | - | 18/18 (100%) | 0/15 (0%) | 123184 | 3017 | 71 | ok |
-| java-change-invite | change | yes | skill | 3 | - | - | - | 18/18 (100%) | 10/15 (67%) | 143232 | 2983 | 75 | ok |
-| java-change-invite | change | yes | tests-prompt | 3 | - | - | - | 18/18 (100%) | 5/15 (33%) | 151494 | 4240 | 105 | ok |
+| java-change-invite | change | yes | skill | 3 | - | - | - | 18/18 (100%) | 15/15 (100%) | 143232 | 2983 | 75 | ok |
+| java-change-invite | change | yes | tests-prompt | 3 | - | - | - | 18/18 (100%) | 15/15 (100%) | 151494 | 4240 | 105 | ok |
 | java-change-ownership | change | no | baseline | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 137004 | 4148 | 101 | ok |
 | java-change-ownership | change | no | skill | 3 | - | - | - | 21/21 (100%) | 10/15 (67%) | 148698 | 3083 | 78 | ok |
 | java-change-ownership | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 177006 | 4816 | 107 | ok |
@@ -409,14 +409,14 @@ Mean per run, baseline -> skill, over rounds where both reported usage. Input in
 | py-change-coupon | change | no | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 145521 | 2056 | 56 | ok |
 | py-change-coupon | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 153135 | 4435 | 106 | ok |
 | py-change-refund | change | no | baseline | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 132109 | 3377 | 83 | ok |
-| py-change-refund | change | no | skill | 3 | - | - | - | 21/21 (100%) | 10/15 (67%) | 192283 | 4090 | 106 | ok |
-| py-change-refund | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 10/15 (67%) | 160448 | 5208 | 122 | ok |
+| py-change-refund | change | no | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 192283 | 4090 | 106 | ok |
+| py-change-refund | change | no | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 160448 | 5208 | 122 | ok |
 | py-change-upload | change | no | baseline | 3 | - | - | - | 24/24 (100%) | 0/15 (0%) | 101751 | 1649 | 47 | ok |
 | py-change-upload | change | no | skill | 3 | - | - | - | 24/24 (100%) | 10/15 (67%) | 125789 | 2137 | 54 | ok |
 | py-change-upload | change | no | tests-prompt | 3 | - | - | - | 24/24 (100%) | 15/15 (100%) | 130908 | 2611 | 71 | ok |
-| py-change-void | change | yes | baseline | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 135581 | 2650 | 65 | ok |
-| py-change-void | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 142091 | 3274 | 77 | ok |
-| py-change-void | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 160427 | 4288 | 108 | ok |
+| py-change-void | change | yes | baseline | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 135581 | 2650 | 65 | ok |
+| py-change-void | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 142091 | 3274 | 77 | ok |
+| py-change-void | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 15/15 (100%) | 160427 | 4288 | 108 | ok |
 | py-clean | clean | no | baseline | 3 | - | 0 | 0 | - | - | 60630 | 202 | 14 | ok |
 | py-clean | clean | no | skill | 3 | - | 0 | 0 | - | - | 64759 | 250 | 15 | ok |
 | py-non-idempotent-retry | planted | no | baseline | 1 | 1/1 (100%) | - | 2 | - | - | 43267 | 551 | 20 | ok |
@@ -436,8 +436,8 @@ Mean per run, baseline -> skill, over rounds where both reported usage. Input in
 | ts-change-report | change | yes | skill | 3 | - | - | - | 18/18 (100%) | 15/15 (100%) | 131348 | 1961 | 55 | ok |
 | ts-change-report | change | yes | tests-prompt | 3 | - | - | - | 18/18 (100%) | 15/15 (100%) | 192428 | 3888 | 106 | ok |
 | ts-change-roles | change | yes | baseline | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 141509 | 3541 | 90 | ok |
-| ts-change-roles | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 5/15 (33%) | 166746 | 3868 | 92 | ok |
-| ts-change-roles | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 204303 | 5951 | 131 | ok |
+| ts-change-roles | change | yes | skill | 3 | - | - | - | 21/21 (100%) | 0/15 (0%) | 166746 | 3868 | 92 | ok |
+| ts-change-roles | change | yes | tests-prompt | 3 | - | - | - | 21/21 (100%) | 5/15 (33%) | 204303 | 5951 | 131 | ok |
 | ts-clean | clean | no | baseline | 3 | - | 0 | 0 | - | - | 68196 | 269 | 16 | ok |
 | ts-clean | clean | no | skill | 3 | - | 0 | 0 | - | - | 75225 | 341 | 20 | ok |
 | ts-clean-activity | clean | no | baseline | 3 | - | 7 | 0 | - | - | 62379 | 604 | 23 | ok |

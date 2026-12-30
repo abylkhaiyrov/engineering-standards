@@ -16,4 +16,5 @@ benchmarks/results/**
 !benchmarks/results/*/runs.jsonl
 !benchmarks/results/*/frozen.json
 !benchmarks/results/*/clean-review.md
+!benchmarks/results/*/findings-review.md
 benchmarks/.cache/

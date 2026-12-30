@@ -49,7 +49,7 @@ python3 benchmarks/summary.py                  # table in the main README, from 
 
 `python3 benchmarks/diagnose.py` shows what agents did with and without the skill, from raw logs; `--broken` runs their tests against the broken versions.
 
-`run.py grade --out NAME` regrades saved runs without calling a model.
+`run.py grade --out NAME` regrades saved runs without calling a model. `--loopback` also lets the agents' tests serve and connect on this machine; read them before using it.
 
 ## Isolation
 
@@ -63,7 +63,7 @@ Each run gets a fresh temporary directory holding a copy of `workspace/`. Your s
 | Network for tools | none | none |
 | Login | your Keychain login, hidden from tools | symlink to `auth.json`, hidden from tools |
 
-A run that fails the proof is recorded as `invalid` and stops the benchmark. Agent-written code is graded inside `sandbox-exec`.
+A run that fails the proof is recorded as `invalid` and stops the benchmark. Agent-written code is graded inside `sandbox-exec`, without network. The v2 regrade allowed loopback.
 
 ## Grading
 
@@ -107,6 +107,14 @@ A second rule, for each agent, so that asking for tests is not mistaken for the 
 - Findings on planted cases that match no defect are not false positives under criterion 2. They are listed in the report, and the skill's and baseline's counts are stated with the result.
 - The v0.1 rules for flawed cases, retries and a broken harness still apply.
 
+## v0.2 full run
+
+438 runs, all completed, no timeouts. [Report](results/v2/report.md), [result of every run](results/v2/runs.jsonl), [review of side findings](results/v2/findings-review.md), [freeze record](results/v2/frozen.json).
+
+The run was graded twice. The [frozen grading](results/v2-frozen-grading/report.md) used the grader frozen before the run. Suites that failed on correct code showed flaws in the grader and the references, so the saved runs were regraded with commit `67afda9`, without new model calls. `results/v2` holds that grading; the harness digest in its records names the code that ran the agents, not the code that graded them. [Every difference and its cause](v2/case-audit.md#after-the-full-run).
+
+At subscription limits the run paused. 21 records were superseded and rerun, 18 of them failed; they are not counted.
+
 ## v0.1 run
 
 [Report](results/full/report.md), [result of every run](results/full/runs.jsonl), [review of clean-case findings](results/full/clean-review.md), [freeze record](results/full/frozen.json). Records in `results/pilot/` came before the freeze and are not part of the results.
@@ -136,6 +144,7 @@ A run writes its raw logs to `results/NAME/<agent>/<case>/<condition>-<run>/`: `
 ## Limitations
 
 - 38 cases cannot show statistical significance or general superiority.
+- The result on tests depends on which suites fail on correct code, and that depends on choices in the reference solutions. They were changed three times, the last time after scores were seen. v0.2 flaws left open are listed in the [case audit](v2/case-audit.md#after-the-full-run).
 - The cases were written by one author with AI assistance, knowing what the skill asks for. That can favour the skill.
 - Planted defects are easy for these agents. In v0.1, and again in one baseline round on the multi-file cases added for v0.2, both found every one. A gain in defects found can show mainly on `zoomies-review`.
 - Most change workspaces have few or no tests and tasks do not ask for them, so a large part of the gap to the baseline is whether the agent writes tests at all. The `tests-prompt` condition exists to separate that from the skill.
@@ -176,3 +185,4 @@ Affected cases are rerun in every condition. The changes dated before the full r
 | 2026-12-30 | Unstated choices of the reference written into all 13 change cases; added the `tests-prompt` condition and `--once` | [case audit](v2/case-audit.md), before the second freeze |
 | 2026-12-30 | Four more gaps closed in `go-change-transfer`, `py-change-upload`, `java-change-invite` and `ts-change-roles` | independent solutions compared with the references |
 | 2026-12-30 | Reference solutions of 8 change cases accept more correct tests; tasks and workspaces unchanged | verification run and all saved test suites, [case audit](v2/case-audit.md), before the third freeze |
+| 2026-12-30 | After the full run: package-relative imports in Python suites, optional loopback, references of 5 change cases; regraded without new runs | suites failed on correct code; both gradings published, [case audit](v2/case-audit.md#after-the-full-run) |

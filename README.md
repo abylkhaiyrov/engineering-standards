@@ -20,9 +20,42 @@ cd engineering-standards
 
 It installs to `~/.claude/skills` (or under `$CLAUDE_CONFIG_DIR`) and `~/.agents/skills`. To update, run `git pull` and rerun it. A different installed copy is replaced only after you confirm or pass `--force`, and it is backed up first.
 
+## Results (v0.2)
+
+**Under the criteria fixed before the run, no benefit is claimed for either agent.** With Claude Code the skill's tests caught more broken versions than a one-line request for tests. With Codex they did not.
+
+Broken versions of the code caught by the tests the agent wrote, 13 change tasks, 3 runs each:
+
+| | baseline | tests-prompt | skill |
+|---|---|---|---|
+| Claude Code (`claude-sonnet-5-6`) | 80/195 | 170/195 | 193/195 |
+| Codex (`gpt-6.2-sol`) | 51/195 | 163/195 | 150/195 |
+
+`baseline` has no skill. `tests-prompt` has no skill and one line: "Write unit and end-to-end tests for every behavior change."
+
+- **The rule on tests,** fixed before the run: the skill's effect is confirmed only if its tests catch more than those of `tests-prompt`. Claude Code: confirmed. Codex: **not confirmed**.
+- **Against baseline** the skill catches far more, mostly because without being asked the agents often wrote no tests: 21 of 39 runs with Claude Code, 28 of 39 with Codex.
+
+| Criterion, baseline -> skill | Claude Code | Codex |
+|---|---|---|
+| Finds more defects or catches more broken versions | found 44/72 -> 44/72, caught 80 -> 193: pass | found 48/72 -> 53/72, caught 51 -> 150: pass |
+| No more findings on clean cases | 0 -> 0: pass | 18 -> 18: pass; holdout 10 -> 11: **fail** |
+| Input tokens at most +25% | +26%, holdout +30%: **fail** | +16%, holdout +10%: pass |
+| Benefit | **no** | **no** |
+
+Every change run passed every hidden test. No run timed out. Median time of a change run, baseline / tests-prompt / skill: Claude Code 46 / 65 / 56 s, Codex 75 / 115 / 78 s.
+
+Read this with its limits:
+
+- A small sample, no statistical significance.
+- The run was graded twice. The grader frozen before the run gave Codex 130 against 128, which would have confirmed the effect. It had flaws; the fixes, made after the scores were seen, gave 150 against 163. [Every difference and its cause](benchmarks/v2/case-audit.md#after-the-full-run).
+- 17 suites still fail on the reference solution and count as catching nothing, some through the benchmark's own flaws. With alternative references for three tasks, Codex is 175 (skill) against 178: the same verdict, by a margin that does not tell the two apart.
+
+[Full report](benchmarks/results/v2/report.md) · [result of every run](benchmarks/results/v2/runs.jsonl) · [review of side findings](benchmarks/results/v2/findings-review.md) · [method and limitations](benchmarks/README.md)
+
 ## Results (v0.1)
 
-These numbers are for v0.1. The skill in this branch is v0.2, which has no published results yet.
+These numbers are for v0.1.
 
 **The skill did not improve any measured result, and it cost more tokens and time. The quality of the tests the agents wrote was not measured.**
 
