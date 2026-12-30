@@ -121,6 +121,29 @@ class CriteriaTest(unittest.TestCase):
         self.assertEqual((passed, [r[-1] for r in rows if r[1] == "holdout"][0]), (False, "FAIL"))
 
 
+    def three(self, prompted, skill, holdout=False, case="a"):
+        records = []
+        for condition, caught in (("baseline", 0), ("tests-prompt", prompted), ("skill", skill)):
+            records += [r for r in self.record(condition, caught=caught, holdout=holdout, case=case)
+                        if r["type"] == "change"]
+        return records
+
+    def test_tests_are_confirmed_only_above_the_one_line_prompt(self):
+        for skill, expected, word in ((4, True, "more"), (3, False, "equal"), (2, False, "fewer")):
+            with self.subTest(skill=skill):
+                rows, confirmed = criteria.tests_verdict(self.three(3, skill))
+                self.assertEqual((confirmed, rows), (expected, [["all", "0/5", "3/5", f"{skill}/5", word]]))
+
+    def test_the_holdout_row_does_not_change_the_verdict(self):
+        rows, confirmed = criteria.tests_verdict([*self.three(1, 5), *self.three(2, 2, holdout=True, case="h")])
+        self.assertEqual((confirmed, [r[-1] for r in rows]), (True, ["more", "equal"]))
+
+    def test_a_third_condition_does_not_change_the_baseline_criteria(self):
+        two = self.record("baseline", caught=1) + self.record("skill", caught=2, tokens=125)
+        extra = [r for r in self.record("tests-prompt", caught=5, tokens=900) if r["type"] == "change"]
+        self.assertEqual(criteria.evaluate(two + extra), criteria.evaluate(two))
+
+
 class SourceTest(Base):
     def test_exports_the_pinned_commit_without_later_files(self):
         origin = self.root / "origin"

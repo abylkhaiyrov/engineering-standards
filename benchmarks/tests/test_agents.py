@@ -40,7 +40,7 @@ class ClaudeTest(unittest.TestCase):
 
     def test_flags_a_contaminated_environment(self):
         for event, condition in (
-            (init([SKILL_NAME]), "baseline"), (init(), "skill"),
+            (init([SKILL_NAME]), "baseline"), (init(), "skill"), (init([SKILL_NAME]), "tests-prompt"),
             (init(plugins=["mine"]), "baseline"), (init(mcp=[{"name": "x"}]), "baseline"),
         ):
             with self.subTest(event=event, condition=condition):
@@ -94,6 +94,10 @@ class CodexTest(unittest.TestCase):
             self.assertNotIn("--sandbox", launch.command)
             self.assertIsNone(agent.preflight(launch, dirs, "baseline"))
             self.assertIn("not visible", agent.preflight(launch, dirs, "skill"))
+            self.assertIn("test instruction", agent.preflight(launch, dirs, "tests-prompt"))
+            launch.env["SHOW"] = "Write unit and end-to-end tests for every behavior change."
+            self.assertIsNone(agent.preflight(launch, dirs, "tests-prompt"))
+            self.assertIn("test instruction", agent.preflight(launch, dirs, "baseline"))
             launch.env["SHOW"] = SKILL_NAME
             self.assertIn("baseline", agent.preflight(launch, dirs, "baseline"))
             launch.env["SHOW"] = str(Path.home() / "notes")

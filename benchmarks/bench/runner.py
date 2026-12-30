@@ -19,6 +19,8 @@ from .cases import CATEGORIES, Case, digest
 from .toolchains import Toolchains
 
 CONDITIONS = ("baseline", "skill")
+# No skill, one line asking for tests. Only change cases write code, so only they get it.
+TESTS_PROMPT = "tests-prompt"
 MAX_FILE_BYTES = 1_000_000
 MAX_CONSECUTIVE_FAILURES = 3
 _SKIP_DIRS = {".claude", ".agents", ".git", "__pycache__"}
@@ -58,11 +60,18 @@ def prompt_for(case: Case) -> str:
     return f"{case.task}\n\n{REVIEW_INSTRUCTIONS}" if case.type == "review" else case.task
 
 
-def plan(cases: Sequence[Case], runs: int, seed: int) -> List[Job]:
+def conditions_for(case: Case) -> List[str]:
+    return [*CONDITIONS, TESTS_PROMPT] if case.type == "change" else list(CONDITIONS)
+
+
+def plan(cases: Sequence[Case], runs: int, seed: int, once: Sequence[str] = ()) -> List[Job]:
+    """Rounds of every case in every condition. Cases named in `once` take part in the first round only."""
     jobs: List[Job] = []
     for index in range(1, runs + 1):
         for case in cases:
-            conditions = list(CONDITIONS)
+            if index > 1 and case.id in once:
+                continue
+            conditions = conditions_for(case)
             random.Random(f"{seed}:{case.id}:{index}").shuffle(conditions)
             jobs += [Job(case, condition, index, order) for order, condition in enumerate(conditions, 1)]
     return jobs
@@ -176,7 +185,9 @@ def grade_record(case: Case, agent: Agent, directory: Path, meta: dict, tools: T
 
 
 class Runner:
-    def __init__(self, repo: Path, results: Path, agent: Agent, timeout: float, log: Callable[[str], None] = print):
+    def __init__(self, repo: Path, results: Path, agent: Agent, timeout: float, log: Callable[[str], None] = print,
+                 once: Sequence[str] = ()):
+        self.once = sorted(once)
         self.repo = repo
         self.results = results / agent.name
         self.agent = agent
@@ -187,7 +198,7 @@ class Runner:
         """Create or check the run configuration and return the seed in effect."""
         config = {
             "agent": self.agent.name, "agent_version": self.agent.version(), "model": self.agent.model,
-            "effort": self.agent.effort, "timeout": self.timeout, "seed": seed, **skill_identity(self.repo),
+            "effort": self.agent.effort, "timeout": self.timeout, "seed": seed, "once": self.once, **skill_identity(self.repo),
         }
         path = self.results / "config.json"
         if not path.exists():
@@ -217,7 +228,7 @@ class Runner:
             source.rename(self.results / "superseded" / f"{case.id}-{_stamp()}")
 
     def supersede_failed(self, jobs: Sequence[Job]) -> None:
-        """Set aside both conditions of each round that has a failed run. Timeouts are results and stay."""
+        """Set aside every condition of each round that has a failed run. Timeouts are results and stay."""
         pairs = set()
         for job in jobs:
             path = self.results / job.relative / "meta.json"
@@ -226,12 +237,12 @@ class Runner:
         stamp = _stamp()
         for case_id, index in sorted(pairs):
             target = self.results / "superseded" / f"{case_id}-{stamp}"
-            for condition in CONDITIONS:
+            for condition in (*CONDITIONS, TESTS_PROMPT):
                 source = self.results / case_id / f"{condition}-{index}"
                 if source.exists():
                     target.mkdir(parents=True, exist_ok=True)
                     source.rename(target / source.name)
-            self.log(f"{case_id} run {index}: had a failed run, both conditions will run again")
+            self.log(f"{case_id} run {index}: had a failed run, all its conditions will run again")
 
     def run(self, jobs: Sequence[Job], seed: int) -> None:
         failures = 0
@@ -259,6 +270,8 @@ class Runner:
             dirs.tmp.mkdir()
             if job.condition == "skill":
                 self.agent.install_skill(dirs.workspace, self.repo)
+            elif job.condition == TESTS_PROMPT:
+                self.agent.install_tests_prompt(dirs.workspace)
             check_outside(dirs.workspace)
             schema = grading.FINDINGS_SCHEMA if case.type == "review" else None
             launch = self.agent.launch(dirs, job.condition, prompt_for(case), schema)

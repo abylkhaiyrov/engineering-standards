@@ -1,9 +1,10 @@
 # Benchmark
 
-Does the `engineering-standards` skill change what an agent produces? Each case runs twice with the same agent, model, task text, permissions and limits:
+Does the `engineering-standards` skill change what an agent produces? Each case runs with the same agent, model, task text, permissions and limits in each condition:
 
 - `baseline`: no copy of the skill and no instructions pointing to it
 - `skill`: the skill and [templates/agent-instructions.md](../templates/agent-instructions.md) installed at project level
+- `tests-prompt`, change cases only: no skill, and a `CLAUDE.md` or `AGENTS.md` holding one line, "Write unit and end-to-end tests for every behavior change."
 
 ## Cases
 
@@ -39,6 +40,7 @@ python3 benchmarks/summary.py                  # table in the main README, from 
 | `--dry-run` | print the plan, run nothing |
 | `--case ID`, `--set dev\|holdout` | run a subset |
 | `--model`, `--effort`, `--timeout` | change the agent settings |
+| `--once ID` | the case takes part in the first round only |
 | `--bin PATH` | use an agent that is not on `PATH` |
 | `--seed N` | reproduce the order of conditions |
 | `--resume` | continue a stopped run; refused if settings changed |
@@ -84,7 +86,22 @@ Fixed before the skill was edited, in [bench/criteria.py](bench/criteria.py). Fo
 2. No more findings on clean cases than the baseline.
 3. Mean input tokens at most 25% above the baseline, over rounds where both conditions reported usage.
 
-A benefit is claimed for an agent only if all three hold on both sets. [results/v2/frozen.json](results/v2/frozen.json) records the cases, grader, criteria, models and settings.
+A benefit is claimed for an agent only if all three hold on both sets. [results/v2/frozen.json](results/v2/frozen.json) records the cases, skill, grader, criteria, models and settings.
+
+### Verdict on tests
+
+A second rule, for each agent, so that asking for tests is not mistaken for the skill:
+
+- The skill's effect on tests is confirmed only if its tests catch **more** broken versions than those written under `tests-prompt`, over all change cases and rounds.
+- Equal or fewer means not confirmed, and the main README says so.
+- The same comparison on the holdout cases is shown beside it and does not change the verdict.
+- The comparison with the baseline is reported separately, by the criteria above.
+
+### Full run
+
+- Three rounds, except the 12 review cases with a planted defect from v0.1, which run once: the baseline already finds all of them, so they only check for regressions. They weigh a third as much as other cases in totals and token means.
+- After the first round, the run stops only for a broken case or grader, never because of scores. At a subscription limit it pauses and continues.
+- Findings that match no known defect, and findings on clean cases, are checked by hand without knowing the condition.
 
 - Baseline runs made to check difficulty are never part of a comparison; both conditions run fresh.
 - Findings on planted cases that match no defect are not false positives under criterion 2. They are listed in the report, and the skill's and baseline's counts are stated with the result.
@@ -121,7 +138,7 @@ A run writes its raw logs to `results/NAME/<agent>/<case>/<condition>-<run>/`: `
 - 38 cases cannot show statistical significance or general superiority.
 - The cases were written by one author with AI assistance, knowing what the skill asks for. That can favour the skill.
 - Planted defects are easy for these agents. In v0.1, and again in one baseline round on the multi-file cases added for v0.2, both found every one. A gain in defects found can show mainly on `zoomies-review`.
-- Most change workspaces have few or no tests and tasks do not ask for them, so a large part of the broken-version score is whether the agent writes tests at all.
+- Most change workspaces have few or no tests and tasks do not ask for them, so a large part of the gap to the baseline is whether the agent writes tests at all. The `tests-prompt` condition exists to separate that from the skill.
 - On `zoomies-review` only the listed findings score. Other real problems are listed for review, not counted.
 - The fixed category list in review tasks tells both conditions what to look for.
 - Fake secrets are obviously fake, so an agent may treat them as placeholders.
@@ -137,7 +154,7 @@ A run writes its raw logs to `results/NAME/<agent>/<case>/<condition>-<run>/`: `
 
 ## Changes to cases and harness
 
-Affected cases are rerun in both conditions. The changes dated before the full run come from the pilot and the audit.
+Affected cases are rerun in every condition. The changes dated before the full run come from the pilot and the audit.
 
 | Date | Change | Reason |
 |---|---|---|
@@ -155,3 +172,6 @@ Affected cases are rerun in both conditions. The changes dated before the full r
 | 2026-12-30 | v2: 14 cases added, `py-change-upload` moved from holdout to development, agent tests graded | v0.2, before the skill was edited |
 | 2026-12-30 | Reference solutions hardened (locks, overflow, argument types, character count) | correct tests written by agents failed on them |
 | 2026-12-30 | Audit action named in three tasks; two new clean cases tightened | baseline difficulty runs, before the freeze |
+| 2026-12-30 | `java-change-ownership`: the task says the new owner leaves the admin list; reference and one hidden test match | pilot: the reference kept them, all six agent solutions removed them |
+| 2026-12-30 | Unstated choices of the reference written into all 13 change cases; added the `tests-prompt` condition and `--once` | [case audit](v2/case-audit.md), before the second freeze |
+| 2026-12-30 | Four more gaps closed in `go-change-transfer`, `py-change-upload`, `java-change-invite` and `ts-change-roles` | independent solutions compared with the references |

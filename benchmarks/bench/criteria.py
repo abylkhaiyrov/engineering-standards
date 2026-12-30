@@ -26,7 +26,7 @@ def _paired_input(records: Sequence[dict]) -> Tuple[Optional[float], Optional[fl
     for r in records:
         if r["usage"]:
             pairs.setdefault((r["case"], r["run"]), {})[r["condition"]] = r["usage"]["input"]
-    complete = [p for p in pairs.values() if len(p) == 2]
+    complete = [p for p in pairs.values() if "baseline" in p and "skill" in p]
     if not complete:
         return None, None
     return tuple(statistics.mean(p[c] for p in complete) for c in ("baseline", "skill"))
@@ -57,3 +57,32 @@ def evaluate(records: Sequence[dict]) -> Tuple[List[list], bool]:
         )
         rows += [[label, name, b, s, "pass" if passed else "FAIL"] for label, b, s, passed in checks]
     return rows, bool(rows) and all(row[-1] == "pass" for row in rows)
+
+
+def tests_verdict(records: Sequence[dict]) -> Tuple[List[list], bool]:
+    """Does the skill's gain on tests come from more than asking for tests?
+
+    Confirmed only when, over all change cases, the skill's tests catch more broken versions than the tests
+    written under the one-line prompt. Equal or fewer is not confirmed. The holdout row is shown beside it
+    and does not change the verdict. Only rounds with both of those conditions count.
+    """
+    rounds: dict = {}
+    for r in records:
+        if "mutants" in r["grade"]:
+            rounds.setdefault((r["case"], r["run"]), {})[r["condition"]] = r
+    complete = [p for p in rounds.values() if "skill" in p and "tests-prompt" in p]
+    rows: List[list] = []
+    confirmed = False
+    for name in SETS:
+        group = [p for p in complete if name == "all" or p["skill"]["holdout"]]
+        if not group:
+            continue
+        caught = {c: sum(len(p[c]["grade"]["mutants"]["caught"]) for p in group if c in p)
+                  for c in ("baseline", "tests-prompt", "skill")}
+        total = sum(p["skill"]["grade"]["mutants"]["total"] for p in group)
+        difference = caught["skill"] - caught["tests-prompt"]
+        rows.append([name, *(f"{caught[c]}/{total}" for c in ("baseline", "tests-prompt", "skill")),
+                     "more" if difference > 0 else "equal" if difference == 0 else "fewer"])
+        if name == "all":
+            confirmed = difference > 0
+    return rows, confirmed

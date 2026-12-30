@@ -39,6 +39,7 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--case", action="append", default=[])
     run.add_argument("--set", choices=("all", "dev", "holdout"), default="all")
     run.add_argument("--runs", type=int, default=1)
+    run.add_argument("--once", action="append", default=[], help="case that takes part in the first round only")
     run.add_argument("--timeout", type=float, default=600)
     run.add_argument("--seed", type=int)
     run.add_argument("--resume", action="store_true")
@@ -59,11 +60,14 @@ def _run(args: argparse.Namespace) -> None:
         raise ValueError("--runs must be at least 1")
     if args.rerun and not (args.case and args.resume):
         raise ValueError("--rerun needs --resume and at least one --case")
+    unknown = set(args.once) - {case.id for case in load_cases(args.cases_dir)}
+    if unknown:
+        raise CaseError(f"unknown case in --once: {', '.join(sorted(unknown))}")
     if args.retry_failed and not args.resume:
         raise ValueError("--retry-failed needs --resume")
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1_000_000)
     if args.dry_run:
-        jobs = runner.plan(cases, args.runs, seed)
+        jobs = runner.plan(cases, args.runs, seed, args.once)
         for job in jobs:
             print(f"{args.agent} {job.relative} (position {job.order})")
         print(f"{len(jobs)} runs, seed {seed}; nothing was executed")
@@ -80,12 +84,12 @@ def _run(args: argparse.Namespace) -> None:
         if case.type == "change":
             grading.hidden_commands(case.language, tools)  # fails before any paid run
     agent = agent_class(str(Path(binary).resolve()), args.model or agent_class.default_model, args.effort, tools)
-    bench = runner.Runner(REPO, args.results_dir / args.out, agent, args.timeout)
+    bench = runner.Runner(REPO, args.results_dir / args.out, agent, args.timeout, once=args.once)
     seed = bench.prepare(seed, args.resume)
     if args.rerun:
         for case in cases:
             bench.supersede(case)
-    jobs = runner.plan(cases, args.runs, seed)
+    jobs = runner.plan(cases, args.runs, seed, args.once)
     if args.retry_failed:
         bench.supersede_failed(jobs)
     bench.run(jobs, seed)

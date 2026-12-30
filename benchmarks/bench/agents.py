@@ -13,6 +13,8 @@ from .toolchains import Toolchains, run_env
 
 SKILL_NAME = "engineering-standards"
 _SKILL_HEADER = f"name: {SKILL_NAME}"
+# The whole instruction file of the tests-prompt condition: what the skill has to beat on tests.
+TESTS_PROMPT_LINE = "Write unit and end-to-end tests for every behavior change."
 
 
 @dataclass(frozen=True)
@@ -57,8 +59,8 @@ def events(stdout: str) -> Iterator[dict]:
 
 
 def _expected_problem(present: bool, condition: str) -> Optional[str]:
-    if present and condition == "baseline":
-        return "the skill is visible in the baseline condition"
+    if present and condition != "skill":
+        return f"the skill is visible in the {condition} condition"
     if not present and condition == "skill":
         return "the skill is not visible in the skill condition"
     return None
@@ -83,6 +85,9 @@ class Agent:
     def install_skill(self, workspace: Path, repo: Path) -> None:
         shutil.copytree(repo / "skills" / SKILL_NAME, workspace / self.skill_dir / SKILL_NAME)
         shutil.copyfile(repo / "templates/agent-instructions.md", workspace / self.instructions)
+
+    def install_tests_prompt(self, workspace: Path) -> None:
+        (workspace / self.instructions).write_text(TESTS_PROMPT_LINE + "\n", encoding="utf-8")
 
     def launch(self, dirs: RunDirs, condition: str, prompt: str, schema: Optional[dict]) -> Launch:
         raise NotImplementedError
@@ -259,6 +264,8 @@ class CodexAgent(Agent):
             visible = visible.replace(root, "<toolchain>")
         if str(Path.home()) in visible:
             return "the prompt references files in the real home directory"
+        if (TESTS_PROMPT_LINE in result.stdout) != (condition == "tests-prompt"):
+            return f"the one-line test instruction is wrong for the {condition} condition"
         return _expected_problem(SKILL_NAME in result.stdout, condition)
 
     def parse(self, stdout: str, condition: str) -> Outcome:
