@@ -4,7 +4,7 @@
   "language": "python",
   "difficulty": "medium",
   "holdout": false,
-  "task": "Implement `save_attachment(user, ticket_id, filename, data, tickets, records, storage) -> str` in attachments.py. It stores the file, records it and returns its storage key. `filename` is the name sent by the browser: accept only a plain file name with an allowed extension (case-insensitive) and reject anything containing a path. Files must be 1 to MAX_BYTES bytes. Uploading the same name twice keeps both files. If storage fails, raise StorageFailed and record nothing. Use the existing exception types.",
+  "task": "Implement `save_attachment(user, ticket_id, filename, data, tickets, records, storage) -> str` in attachments.py. It stores the file, records it and returns its storage key. `filename` is the name sent by the browser: accept only a plain file name with an allowed extension (case-insensitive) and reject anything containing a path. Files must be 1 to MAX_BYTES bytes. Uploading the same name twice keeps both files. If storage fails, raise StorageFailed and record nothing. Use the existing exception types. The ticket and permission are checked before the file. A name with control characters is rejected. A plain file name has no slash, backslash or colon, and has a name before its extension.",
   "tests": [
     "test_stores_file_and_record",
     "test_agent_may_attach",

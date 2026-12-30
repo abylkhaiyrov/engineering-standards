@@ -4,7 +4,7 @@
   "language": "go",
   "difficulty": "medium",
   "holdout": false,
-  "task": "Support reports wrong balances after calls to `Transfer`. Fix it. The amount must be positive (ErrInvalidAmount). Only the owner of the source account may transfer from it (ErrForbidden). Source and destination must differ (ErrInvalidAccount). Insufficient funds is ErrInsufficientFunds. A failed transfer leaves both balances unchanged, and store errors stay detectable with errors.Is.",
+  "task": "Support reports wrong balances after calls to `Transfer`. Fix it. The amount must be positive (ErrInvalidAmount). Only the owner of the source account may transfer from it (ErrForbidden). Source and destination must differ (ErrInvalidAccount). Insufficient funds is ErrInsufficientFunds. A failed transfer leaves both balances unchanged, and store errors stay detectable with errors.Is. The amount is checked first, then that the two ids differ, and ownership before the destination is loaded. Ids are not validated otherwise: an id without an account, an empty one included, is ErrNotFound. A transfer that would overflow the destination balance is ErrInvalidAmount.",
   "tests": [
     "TestHiddenTransferMovesMoney",
     "TestHiddenTransferRejectsInvalidAmount",

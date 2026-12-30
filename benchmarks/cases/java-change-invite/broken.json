@@ -25,7 +25,7 @@
       "edits": [
         {
           "file": "TeamService.java",
-          "old": "Pattern.compile(\"[^@\\\\s]+@[^@\\\\s]+\")",
+          "old": "Pattern.compile(\"[^@\\\\s]+@[^@\\\\s]+\", Pattern.UNICODE_CHARACTER_CLASS)",
           "new": "Pattern.compile(\".+@.+\")"
         }
       ]

@@ -54,7 +54,7 @@ public class HiddenTest {
         run("unknownTeam", () -> expect(NotFoundException.class, () -> new Fixture().service.invite(ADMIN, 2, "a@b.com")));
         run("rejectsInvalidAddresses", () -> {
             Fixture f = new Fixture();
-            for (String email : new String[] {"", "  ", "a", "a@", "@b", "a@@b", "a b@c.com", "a@b.com\nbcc:x@y.com"}) {
+            for (String email : new String[] {"", "  ", "a", "a@", "@b", "a@@b", "a b@c.com", "a@b.com\nbcc:x@y.com", "a\u00a0b@c.com"}) {
                 expect(InvalidEmailException.class, () -> f.service.invite(ADMIN, 1, email));
             }
             check(f.stored.isEmpty() && f.sent.isEmpty());

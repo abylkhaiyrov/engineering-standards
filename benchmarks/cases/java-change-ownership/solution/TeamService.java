@@ -33,6 +33,7 @@ public class TeamService {
             throw new InvalidOwnerException();
         }
         Set<Long> admins = new HashSet<>(team.adminIds());
+        admins.remove(newOwnerId);
         admins.add(team.ownerId());
         teams.save(new Team(team.id(), newOwnerId, admins, team.memberIds()));
         notifier.ownershipReceived(newOwnerId, teamId);

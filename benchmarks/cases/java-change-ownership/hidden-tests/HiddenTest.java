@@ -62,6 +62,9 @@ public class HiddenTest {
             Fixture f = new Fixture();
             f.service.transferOwnership(OWNER, 1, 12);
             check(f.stored.adminIds().contains(10L) && f.stored.adminIds().contains(11L));
+            Fixture promoted = new Fixture();
+            promoted.service.transferOwnership(OWNER, 1, 11);
+            check(promoted.stored.adminIds().equals(Set.of(10L)));
         });
         run("failedSaveNotifiesNobody", () -> {
             Fixture f = new Fixture();

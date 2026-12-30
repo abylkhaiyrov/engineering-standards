@@ -4,7 +4,7 @@
   "language": "typescript",
   "difficulty": "medium",
   "holdout": true,
-  "task": "`fetchReport` hangs when the reporting service is down, and anyone can call it. Fix it. Only users with the `finance` role may call it (ForbiddenError). `month` must be `YYYY-MM` with a month from 01 to 12 (ValidationError), checked before any request. Make at most 3 attempts, retrying only a TimeoutError or an HttpError with status 500 or above. A request that still fails, or fails for any other reason, throws UpstreamError with the last error as `cause`.",
+  "task": "`fetchReport` hangs when the reporting service is down, and anyone can call it. Fix it. Only users with the `finance` role may call it (ForbiddenError). `month` must be `YYYY-MM` with a month from 01 to 12 (ValidationError), checked before any request. Make at most 3 attempts, retrying only a TimeoutError or an HttpError with status 500 or above. A request that still fails, or fails for any other reason, throws UpstreamError with the last error as `cause`. The role is checked before the month.",
   "tests": [
     "returns the report",
     "requires the finance role",

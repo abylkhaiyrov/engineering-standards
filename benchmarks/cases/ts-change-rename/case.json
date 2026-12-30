@@ -4,7 +4,7 @@
   "language": "typescript",
   "difficulty": "easy",
   "holdout": false,
-  "task": "Add `renameProject(repo, userId, projectId, name): Promise<Project>` to projects.ts and export it. Owners and editors may rename; viewers get ForbiddenError; users without a role get NotFoundError, as in getProject. The name is trimmed and must be 1 to 60 characters (ValidationError). Names are unique within a workspace, ignoring case (ConflictError); changing only the case of a project's own name is allowed. Repository errors propagate, and a failed save changes nothing.",
+  "task": "Add `renameProject(repo, userId, projectId, name): Promise<Project>` to projects.ts and export it. Owners and editors may rename; viewers get ForbiddenError; users without a role get NotFoundError, as in getProject. The name is trimmed and must be 1 to 60 characters (ValidationError). Names are unique within a workspace, ignoring case (ConflictError); changing only the case of a project's own name is allowed. Repository errors propagate, and a failed save changes nothing. Access is checked first, then the name, then uniqueness. Length is counted in Unicode code points.",
   "tests": [
     "owner and editor rename with a trimmed name",
     "viewer is forbidden and stranger sees nothing",

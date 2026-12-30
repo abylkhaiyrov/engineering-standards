@@ -20,4 +20,4 @@ Under the frozen grading the first success criterion fails on both agents; the o
 
 The reference solution leaves the new owner in the admin list. The task and workspace do not say whether it should stay, and all 6 agent implementations, with and without the skill, remove it. So a test that asserts the admin list fails on the reference, and the whole suite counts for nothing.
 
-Proposed fix, waiting for approval: state in the task that the new owner is no longer listed as an admin, change the reference to match, record the amendment next to `frozen.json`, and run the case fresh in both conditions. It favours the skill in this pilot, where only the skill runs wrote tests.
+Fixed after the pilot, with the owner's approval: the task states that the new owner is no longer listed as an admin, and the reference matches. The fix favours the skill in this pilot, where only the skill runs wrote tests. No earlier run of this case is used in a comparison. The other change cases were then [audited](case-audit.md).

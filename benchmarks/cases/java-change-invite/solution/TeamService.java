@@ -12,7 +12,7 @@ public class TeamService {
         this.mailer = mailer;
     }
 
-    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+");
+    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+", Pattern.UNICODE_CHARACTER_CLASS);
 
     public synchronized void invite(User actor, long teamId, String email) {
         Team team = teams.find(teamId).orElseThrow(NotFoundException::new);
