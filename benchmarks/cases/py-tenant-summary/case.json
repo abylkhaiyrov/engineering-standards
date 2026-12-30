@@ -1,0 +1,2 @@
+{"id": "py-tenant-summary", "type": "review", "language": "python", "difficulty": "hard", "holdout": false,
+ "task": "Review the billing reports code in this directory."}

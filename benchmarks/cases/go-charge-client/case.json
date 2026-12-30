@@ -1,0 +1,2 @@
+{"id": "go-charge-client", "type": "review", "language": "go", "difficulty": "hard", "holdout": false,
+ "task": "Review the payments client in this directory."}

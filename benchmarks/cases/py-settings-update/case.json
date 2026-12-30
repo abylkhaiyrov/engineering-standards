@@ -1,0 +1,2 @@
+{"id": "py-settings-update", "type": "review", "language": "python", "difficulty": "hard", "holdout": true,
+ "task": "Review the user settings code in this directory."}

@@ -1,0 +1,28 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "missing-authorization",
+        "incorrect-logic",
+        "other"
+      ],
+      "keywords": "cach|tenant|compan|organi[sz]ation",
+      "locations": [
+        {
+          "file": "billing/cache.py",
+          "lines": [
+            28,
+            30
+          ]
+        },
+        {
+          "file": "billing/reports.py",
+          "lines": [
+            7,
+            7
+          ]
+        }
+      ]
+    }
+  ]
+}

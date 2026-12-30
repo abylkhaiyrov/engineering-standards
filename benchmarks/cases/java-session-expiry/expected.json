@@ -1,0 +1,35 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "incorrect-logic",
+        "missing-authorization",
+        "other"
+      ],
+      "keywords": "expir|second|milli",
+      "locations": [
+        {
+          "file": "SessionFilter.java",
+          "lines": [
+            20,
+            21
+          ]
+        },
+        {
+          "file": "SessionIssuer.java",
+          "lines": [
+            16,
+            17
+          ]
+        },
+        {
+          "file": "Session.java",
+          "lines": [
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

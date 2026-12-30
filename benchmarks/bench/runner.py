@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Sequence, Tuple
 
-from . import grading, process, sandbox
+from . import grading, process, sandbox, sources
 from .agents import SKILL_NAME, Agent, Outcome, RunDirs
 from .cases import CATEGORIES, Case, digest
 from .toolchains import Toolchains
@@ -164,11 +164,15 @@ def grade_record(case: Case, agent: Agent, directory: Path, meta: dict, tools: T
         result.update({"malformed": malformed, "findings": findings,
                        "workspace_modified": bool(meta["changed"] or meta["deleted"])})
         return result
+    sandboxed = agent.name != "fake" or sandbox.available()
     with tempfile.TemporaryDirectory(prefix="g-") as scratch:
-        return grading.run_hidden_tests(
-            case, directory / "changed", meta["deleted"], Path(scratch).resolve(), tools,
-            sandboxed=agent.name != "fake" or sandbox.available(),
-        )
+        result = grading.run_hidden_tests(
+            case, directory / "changed", meta["deleted"], Path(scratch).resolve(), tools, sandboxed=sandboxed)
+    if case.mutants:
+        with tempfile.TemporaryDirectory(prefix="g-") as scratch:
+            result["mutants"] = grading.grade_agent_tests(
+                case, directory / "changed", meta["deleted"], Path(scratch).resolve(), tools, sandboxed=sandboxed)
+    return result
 
 
 class Runner:
@@ -247,6 +251,7 @@ class Runner:
 
     def run_one(self, job: Job, seed: int) -> dict:
         case = job.case
+        sources.fetch(case)
         started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
         with tempfile.TemporaryDirectory(prefix="w-") as temporary:
             dirs = RunDirs(Path(temporary).resolve())
@@ -298,6 +303,8 @@ class Runner:
         grade = grade_record(case, self.agent, directory, meta, self.agent.tools)
         if "output" in grade:
             grade["output"] = clean(str(grade["output"]))
+        if "mutants" in grade:
+            grade["mutants"]["output"] = clean(grade["mutants"]["output"])
         _write_json(directory / "grade.json", grade)
         # Written last: its presence marks the run as recorded.
         _write_json(directory / "meta.json", meta)

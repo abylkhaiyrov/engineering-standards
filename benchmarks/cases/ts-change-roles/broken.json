@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "admin can grant ownership",
+      "edits": [
+        {
+          "file": "src/members.ts",
+          "old": "actor.role !== \"owner\" && (role === \"owner\" || target.role === \"owner\")",
+          "new": "actor.role !== \"owner\" && target.role === \"owner\""
+        }
+      ]
+    },
+    {
+      "name": "admin can demote an owner",
+      "edits": [
+        {
+          "file": "src/members.ts",
+          "old": "actor.role !== \"owner\" && (role === \"owner\" || target.role === \"owner\")",
+          "new": "actor.role !== \"owner\" && role === \"owner\""
+        }
+      ]
+    },
+    {
+      "name": "last owner can be demoted",
+      "edits": [
+        {
+          "file": "src/members.ts",
+          "old": "owners.length < 2",
+          "new": "owners.length < 1"
+        }
+      ]
+    },
+    {
+      "name": "unknown role accepted",
+      "edits": [
+        {
+          "file": "src/members.ts",
+          "old": "  if (!ROLES.includes(role)) {\n    throw new ValidationError(\"unknown role\");\n  }\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "unchanged role is audited",
+      "edits": [
+        {
+          "file": "src/members.ts",
+          "old": "  if (target.role === role) {\n    return target;\n  }\n",
+          "new": "  if (target.role === role && role === \"owner\") {\n    return target;\n  }\n"
+        }
+      ]
+    }
+  ]
+}

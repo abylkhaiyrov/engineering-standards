@@ -15,7 +15,7 @@ public class OrderService {
         return order;
     }
 
-    public void cancel(User actor, long orderId) {
+    public synchronized void cancel(User actor, long orderId) {
         Order order = get(actor, orderId);
         if (order.status() == Status.CANCELLED) {
             return;

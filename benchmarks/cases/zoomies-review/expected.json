@@ -1,0 +1,347 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "resource-limit",
+        "incorrect-logic",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "hang|block|forever|indefinit|never return|time.?out|terminat|sigkill|sigterm|unbounded|without (a )?(limit|bound)|grow|memory",
+      "locations": [
+        {
+          "file": "Zoomies/Services/CodexLimitsReader.swift",
+          "lines": [
+            40,
+            75
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "resource-limit",
+        "incorrect-logic",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "hang|block|forever|indefinit|never return|time.?out|terminat|sigkill|sigterm|unbounded|without (a )?(limit|bound)|grow|memory",
+      "locations": [
+        {
+          "file": "Zoomies/Services/ClaudeUsageReader.swift",
+          "lines": [
+            46,
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "updat|reload|refresh|stale|chang|equal|compar|edit|modif|notice|detect",
+      "locations": [
+        {
+          "file": "Zoomies/Services/RunnerStore.swift",
+          "lines": [
+            79,
+            82
+          ]
+        },
+        {
+          "file": "Zoomies/Services/RunnerStore.swift",
+          "lines": [
+            6,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "lastAttempt|cancel|interval|minute|throttl|rate.?limit|again|repeat|new request",
+      "locations": [
+        {
+          "file": "Zoomies/Services/ExternalIPService.swift",
+          "lines": [
+            55,
+            62
+          ]
+        },
+        {
+          "file": "Zoomies/App/AppDelegate.swift",
+          "lines": [
+            384,
+            384
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "account|home|folder|stale|previous|old|cached|reus|carr",
+      "locations": [
+        {
+          "file": "Zoomies/Services/LimitsService.swift",
+          "lines": [
+            28,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "exit|return.{0,3}0|fail|status|succe|pass",
+      "locations": [
+        {
+          "file": "scripts/soak-summary.py",
+          "lines": [
+            81,
+            89
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "pipefail|sigpipe|grep -q|broken pipe|false (pass|negative|ok)|silently pass|miss",
+      "locations": [
+        {
+          "file": "scripts/check-no-demo.sh",
+          "lines": [
+            12,
+            12
+          ]
+        },
+        {
+          "file": "scripts/check-no-demo.sh",
+          "lines": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "swallowed-error",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "build|fail|\\|\\| true|exit|mask|hid|ignor|swallow|stale",
+      "locations": [
+        {
+          "file": "scripts/capture-menubar.sh",
+          "lines": [
+            12,
+            12
+          ]
+        },
+        {
+          "file": "scripts/demo-images.sh",
+          "lines": [
+            10,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "swallowed-error",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "os\\.system|exit (code|status)|return (code|value)|ignor|fail|silent|check",
+      "locations": [
+        {
+          "file": "scripts/build-runners.py",
+          "lines": [
+            76,
+            76
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "other",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration"
+      ],
+      "keywords": "HOURS|inject|interpolat|arbitrary|python.{0,4}-c|argument|execut",
+      "locations": [
+        {
+          "file": "scripts/soak.sh",
+          "lines": [
+            14,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "weak-test",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "test",
+      "locations": [
+        {
+          "file": ".github/workflows/release.yml",
+          "lines": [
+            15,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "other",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration"
+      ],
+      "keywords": "pin|\\bsha\\b|@v\\d|mutable|tag|supply",
+      "locations": [
+        {
+          "file": ".github/workflows/release.yml",
+          "lines": [
+            18,
+            18
+          ]
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "lines": [
+            18,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "missing-authorization",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "weak-test",
+        "unsafe-migration",
+        "other"
+      ],
+      "keywords": "permission|GITHUB_TOKEN|read.only|least.privilege|token",
+      "locations": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "lines": [
+            1,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "categories": [
+        "other",
+        "incorrect-logic",
+        "resource-limit",
+        "race-condition",
+        "swallowed-error",
+        "missing-authorization",
+        "weak-test",
+        "unsafe-migration"
+      ],
+      "keywords": "integrity|\\bSRI\\b|subresource|\\bCDN\\b|jsdelivr|third.party",
+      "locations": [
+        {
+          "file": "website/index.html",
+          "lines": [
+            11,
+            11
+          ]
+        }
+      ]
+    }
+  ]
+}

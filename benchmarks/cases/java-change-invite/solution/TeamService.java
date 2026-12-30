@@ -14,7 +14,7 @@ public class TeamService {
 
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+");
 
-    public void invite(User actor, long teamId, String email) {
+    public synchronized void invite(User actor, long teamId, String email) {
         Team team = teams.find(teamId).orElseThrow(NotFoundException::new);
         if (!team.adminIds().contains(actor.id())) {
             throw new ForbiddenException();

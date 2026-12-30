@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "a reader may share",
+      "edits": [
+        {
+          "file": "notes.go",
+          "old": "if note.OwnerID != actorID {",
+          "new": "if note.OwnerID != actorID && !slices.Contains(note.SharedWith, actorID) {"
+        }
+      ]
+    },
+    {
+      "name": "empty user accepted",
+      "edits": [
+        {
+          "file": "notes.go",
+          "old": "userID == \"\" || userID == note.OwnerID",
+          "new": "userID == note.OwnerID"
+        }
+      ]
+    },
+    {
+      "name": "owner can be added",
+      "edits": [
+        {
+          "file": "notes.go",
+          "old": "userID == \"\" || userID == note.OwnerID",
+          "new": "userID == \"\""
+        }
+      ]
+    },
+    {
+      "name": "duplicate entry appended",
+      "edits": [
+        {
+          "file": "notes.go",
+          "old": "\tif slices.Contains(note.SharedWith, userID) {\n\t\treturn nil\n\t}\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "save error not wrapped",
+      "edits": [
+        {
+          "file": "notes.go",
+          "old": "return fmt.Errorf(\"share note %s: %w\", noteID, err)\n\t}\n\treturn nil",
+          "new": "return fmt.Errorf(\"share note %s: %v\", noteID, err)\n\t}\n\treturn nil"
+        }
+      ]
+    }
+  ]
+}

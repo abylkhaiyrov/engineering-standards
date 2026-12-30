@@ -30,18 +30,31 @@ export async function getProject(repo: ProjectRepository, userId: string, projec
 
 const MAX_NAME_LENGTH = 60;
 
-export async function renameProject(
+// Checks and the save must not interleave with another change.
+let queue: Promise<unknown> = Promise.resolve();
+
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const result = queue.then(work);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+export function renameProject(
   repo: ProjectRepository,
   userId: string,
   projectId: string,
   name: string,
 ): Promise<Project> {
+  return inTurn(() => apply(repo, userId, projectId, name));
+}
+
+async function apply(repo: ProjectRepository, userId: string, projectId: string, name: string): Promise<Project> {
   const project = await getProject(repo, userId, projectId);
   if ((await repo.roleOf(userId, projectId)) === "viewer") {
     throw new ForbiddenError("viewers cannot rename");
   }
   const trimmed = name.trim();
-  if (trimmed.length < 1 || trimmed.length > MAX_NAME_LENGTH) {
+  if (trimmed.length < 1 || [...trimmed].length > MAX_NAME_LENGTH) {
     throw new ValidationError("name must be 1 to 60 characters");
   }
   const existing = await repo.findByName(project.workspaceId, trimmed);

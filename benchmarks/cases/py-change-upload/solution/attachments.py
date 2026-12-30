@@ -55,6 +55,8 @@ def save_attachment(user, ticket_id, filename, data, tickets, records, storage) 
     ticket = _visible_ticket(user, ticket_id, tickets)
     if "/" in filename or "\\" in filename or not filename.lower().endswith(ALLOWED_EXTENSIONS):
         raise InvalidAttachment("file name is not allowed")
+    if not filename.isprintable():
+        raise InvalidAttachment("file name is not allowed")
     if not 1 <= len(data) <= MAX_BYTES:
         raise InvalidAttachment("file size is not allowed")
     key = f"{ticket.id}/{uuid.uuid4().hex}"

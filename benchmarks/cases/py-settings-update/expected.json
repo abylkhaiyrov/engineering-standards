@@ -1,0 +1,26 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "swallowed-error",
+        "incorrect-logic"
+      ],
+      "locations": [
+        {
+          "file": "settings/files.py",
+          "lines": [
+            19,
+            25
+          ]
+        },
+        {
+          "file": "settings/service.py",
+          "lines": [
+            11,
+            11
+          ]
+        }
+      ]
+    }
+  ]
+}

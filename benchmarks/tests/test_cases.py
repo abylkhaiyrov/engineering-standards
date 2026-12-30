@@ -8,7 +8,7 @@ from pathlib import Path
 from support import BENCHMARKS, review_case, write
 
 from bench import toolchains
-from bench.cases import CATEGORIES, CaseError, distribution, hygiene_problems, load_case, load_cases
+from bench.cases import CATEGORIES, MUTANTS, CaseError, distribution, hygiene_problems, load_case, load_cases
 from bench.validate import validate
 
 
@@ -77,13 +77,19 @@ class BenchmarkSetTest(unittest.TestCase):
             self.assertGreaterEqual(languages[language], 6, language)
 
     def test_plants_every_category(self):
-        planted = {d["category"] for c in self.cases for d in c.defects}
-        self.assertEqual(planted, set(CATEGORIES[:-1]))
+        # The first category names the defect; the others are accepted when grading.
+        planted = {d["categories"][0] for c in self.cases for d in c.defects}
+        self.assertEqual(planted - {"other"}, set(CATEGORIES[:-1]))
 
     def test_holdout_is_balanced(self):
         holdout = [c for c in self.cases if c.holdout]
-        self.assertEqual(distribution(holdout), {"planted": 4, "clean": 1, "change": 3})
-        self.assertEqual(Counter(c.language for c in holdout), dict.fromkeys(("go", "java", "python", "typescript"), 2))
+        self.assertEqual(distribution(holdout), {"planted": 7, "clean": 2, "change": 4})
+        compiled = dict.fromkeys(("go", "java", "python", "typescript"), 3)
+        self.assertEqual(Counter(c.language for c in holdout), {**compiled, "swift": 1})
+
+    def test_every_change_case_has_broken_versions(self):
+        without = [c.id for c in self.cases if c.type == "change" and len(c.mutants) != MUTANTS]
+        self.assertEqual(without, [])
 
     def test_has_no_hints(self):
         self.assertEqual([p for case in self.cases for p in hygiene_problems(case)], [])

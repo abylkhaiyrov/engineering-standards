@@ -9,13 +9,16 @@ Does the `engineering-standards` skill change what an agent produces? Each case 
 
 | Type | Count | Graded by |
 |---|---|---|
-| Review with one planted defect | 12 | match on file, category and line |
-| Clean review | 4 | every finding counts as a false positive |
-| Change (feature or bug fix) | 8 | hidden tests |
+| Review with one planted defect | 18 | match on file, category and line |
+| Review of a real repository with 14 known findings | 1 | match on file, category, line and keywords |
+| Clean review | 6 | every finding counts as a false positive |
+| Change (feature or bug fix) | 13 | hidden tests, and the agent's own tests against 5 broken versions |
 
-Six cases per language: Java, Python, TypeScript and Go. Eight are holdout: never use their results to change the skill.
+Java, Python, TypeScript and Go, plus one Swift repository. Thirteen cases are holdout: never use their results to change the skill. The v0.1 run used the first 24 cases; the other 14 were added for v0.2, most of them multi-file.
 
-A case directory holds `case.json` and `workspace/`, the only files the agent sees. Review cases add `expected.json`; change cases add `hidden-tests/` and `solution/`.
+A case directory holds `case.json` and `workspace/`, the only files the agent sees. Review cases add `expected.json`; change cases add `hidden-tests/`, `solution/` and `broken.json`.
+
+A case with `source` in `case.json` has no `workspace/`: the tree of one pinned commit is downloaded into `.cache/`, without history. `zoomies-review` uses one, and its known findings are the defects fixed in later commits. Agents have no network and cannot read `.cache/` or the case folder.
 
 ## Commands
 
@@ -42,6 +45,8 @@ python3 benchmarks/summary.py                  # table in the main README, from 
 | `--resume --rerun --case ID` | rerun a case in both conditions; old runs move to `superseded/` |
 | `--resume --retry-failed` | rerun, in both conditions, each round with a failed run; timeouts are not retried |
 
+`python3 benchmarks/diagnose.py` shows what agents did with and without the skill, from raw logs; `--broken` runs their tests against the broken versions.
+
 `run.py grade --out NAME` regrades saved runs without calling a model.
 
 ## Isolation
@@ -61,12 +66,31 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 ## Grading
 
 - A finding matches a planted defect with the same file and category, within 3 lines of the expected range.
+- A defect may accept several categories, and then also requires a keyword in the explanation.
 - Each defect counts once; repeats are duplicates.
 - Ambiguous findings (near a defect, or not the planted one) are listed for manual review and not counted.
 - On clean cases every finding is a false positive; read the list in the report. A clean case is changed only when a finding is a factual defect, never to silence an opinion.
 - A timeout or failed run stays in the totals. Three failures in a row stop the benchmark.
 
-## Full run
+### Tests written by the agent
+
+In change cases the agent's test files are added to the reference solution. They must pass there; a suite that fails on correct code catches nothing. Each version in `broken.json` then changes the solution in one way, and counts as caught when the suite fails or hangs. `validate` checks that every broken version compiles, passes the starting tests and fails the hidden tests. Tasks do not ask for tests, so a run that writes none catches none.
+
+## v0.2 success criteria
+
+Fixed before the skill was edited, in [bench/criteria.py](bench/criteria.py). For each agent, on all cases and on the holdout cases alone:
+
+1. The skill finds more planted or known defects, or its tests catch more broken versions, than the baseline.
+2. No more findings on clean cases than the baseline.
+3. Mean input tokens at most 25% above the baseline, over rounds where both conditions reported usage.
+
+A benefit is claimed for an agent only if all three hold on both sets. [results/v2/frozen.json](results/v2/frozen.json) records the cases, grader, criteria, models and settings.
+
+- Baseline runs made to check difficulty are never part of a comparison; both conditions run fresh.
+- Findings on planted cases that match no defect are not false positives under criterion 2. They are listed in the report, and the skill's and baseline's counts are stated with the result.
+- The v0.1 rules for flawed cases, retries and a broken harness still apply.
+
+## v0.1 run
 
 [Report](results/full/report.md), [result of every run](results/full/runs.jsonl), [review of clean-case findings](results/full/clean-review.md), [freeze record](results/full/frozen.json). Records in `results/pilot/` came before the freeze and are not part of the results.
 
@@ -75,7 +99,7 @@ A run that fails the proof is recorded as `invalid` and stops the benchmark. Age
 - `py-change-upload` (holdout): all three Claude Code runs with the skill rejected the test's placeholder PDF by checking its content, as the skill's security reference advises for uploads. The task states name and size rules only, so by the rules below the case stands.
 - `go-clean` was fixed after round 1. The fix left its success tests depending on a 10 ms deadline. No failure was reproduced, so it was not changed again, and findings about it are still counted.
 
-## Rules fixed before the full run
+## Rules fixed before the v0.1 run
 
 `results/full/frozen.json` records the skill commit, models, prompts, grader and cases. The runs are made in rounds: every case once, then rounds 2 and 3. Scores are never a reason to stop, change or rerun anything.
 
@@ -94,9 +118,11 @@ A run writes its raw logs to `results/NAME/<agent>/<case>/<condition>-<run>/`: `
 
 ## Limitations
 
-- 24 small cases cannot show statistical significance or general superiority.
+- 38 cases cannot show statistical significance or general superiority.
 - The cases were written by one author with AI assistance, knowing what the skill asks for. That can favour the skill.
-- Single-file defects in tiny projects are easy. Without the skill, both agents found all of them and passed every hidden test, so the benchmark could not show a gain there.
+- Planted defects are easy for these agents. In v0.1, and again in one baseline round on the multi-file cases added for v0.2, both found every one. A gain in defects found can show mainly on `zoomies-review`.
+- Most change workspaces have few or no tests and tasks do not ask for them, so a large part of the broken-version score is whether the agent writes tests at all.
+- On `zoomies-review` only the listed findings score. Other real problems are listed for review, not counted.
 - The fixed category list in review tasks tells both conditions what to look for.
 - Fake secrets are obviously fake, so an agent may treat them as placeholders.
 - TypeScript is executed without type checking.
@@ -106,7 +132,7 @@ A run writes its raw logs to `results/NAME/<agent>/<case>/<condition>-<run>/`: `
 - Skill loading is detected from tool calls and may miss other ways of loading.
 - Findings are checked by hand with AI assistance, by a model from the same family as one agent under test. Verdicts and reasons are published.
 - In Claude Code's sandbox, shell here-documents fail and Go needs workarounds. Agents recover, but change tasks cost more time and tokens in both conditions. The skill's cost may be inflated more, because with it the agent writes more tests. Found in round 1 and not fixed.
-- The quality of the tests agents wrote was not measured, only whether they added test code.
+- v0.1 did not measure the quality of the tests agents wrote, only whether they added test code.
 - Both agents run at the same time on one machine, so durations include that load. The order of conditions is random.
 
 ## Changes to cases and harness
@@ -126,3 +152,6 @@ Affected cases are rerun in both conditions. The changes dated before the full r
 | 2026-12-29 | Rounds with a failed run run again in both conditions | usage limits |
 | 2026-12-29 | Grading directory redacted from saved records; added `summary.py` | a per-user path was saved. Regrading all records gave the same scores. The run used the harness of commit `569c227` |
 | 2026-12-30 | Raw logs taken out of git; added `runs.jsonl` | publish every result without agent logs. The report's numbers did not change |
+| 2026-12-30 | v2: 14 cases added, `py-change-upload` moved from holdout to development, agent tests graded | v0.2, before the skill was edited |
+| 2026-12-30 | Reference solutions hardened (locks, overflow, argument types, character count) | correct tests written by agents failed on them |
+| 2026-12-30 | Audit action named in three tasks; two new clean cases tightened | baseline difficulty runs, before the freeze |

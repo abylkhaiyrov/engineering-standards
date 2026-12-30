@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "negative amount accepted",
+      "edits": [
+        {
+          "file": "bank.go",
+          "old": "amountCents <= 0",
+          "new": "amountCents == 0"
+        }
+      ]
+    },
+    {
+      "name": "source owner not checked",
+      "edits": [
+        {
+          "file": "bank.go",
+          "old": "\tif from.OwnerID != actorID {\n\t\treturn ErrForbidden\n\t}\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "same account accepted",
+      "edits": [
+        {
+          "file": "bank.go",
+          "old": "\tif fromID == toID {\n\t\treturn ErrInvalidAccount\n\t}\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "accounts saved one at a time",
+      "edits": [
+        {
+          "file": "bank.go",
+          "old": "err := s.Store.SaveAll(from, to); err != nil",
+          "new": "err := errors.Join(s.Store.Save(from), s.Store.Save(to)); err != nil"
+        }
+      ]
+    },
+    {
+      "name": "whole balance refused",
+      "edits": [
+        {
+          "file": "bank.go",
+          "old": "from.BalanceCents < amountCents",
+          "new": "from.BalanceCents <= amountCents"
+        }
+      ]
+    }
+  ]
+}

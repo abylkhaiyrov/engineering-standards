@@ -1,0 +1,2 @@
+{"id": "java-session-expiry", "type": "review", "language": "java", "difficulty": "hard", "holdout": false,
+ "task": "Review the session handling code in this directory."}

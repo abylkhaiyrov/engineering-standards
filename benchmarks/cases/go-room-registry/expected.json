@@ -1,0 +1,26 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "race-condition",
+        "incorrect-logic"
+      ],
+      "locations": [
+        {
+          "file": "registry/registry.go",
+          "lines": [
+            37,
+            40
+          ]
+        },
+        {
+          "file": "hub/hub.go",
+          "lines": [
+            19,
+            21
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,8 @@ package bank
 import (
 	"errors"
 	"fmt"
+	"math"
+	"sync"
 )
 
 var (
@@ -27,6 +29,9 @@ type Store interface {
 	SaveAll(accounts ...Account) error
 }
 
+// Balances are read, changed and saved in one step.
+var mu sync.Mutex
+
 type Service struct {
 	Store Store
 }
@@ -38,6 +43,8 @@ func (s Service) Transfer(actorID, fromID, toID string, amountCents int64) error
 	if fromID == toID {
 		return ErrInvalidAccount
 	}
+	mu.Lock()
+	defer mu.Unlock()
 	from, err := s.Store.Get(fromID)
 	if err != nil {
 		return fmt.Errorf("load source: %w", err)
@@ -51,6 +58,9 @@ func (s Service) Transfer(actorID, fromID, toID string, amountCents int64) error
 	}
 	if from.BalanceCents < amountCents {
 		return ErrInsufficientFunds
+	}
+	if amountCents > math.MaxInt64-to.BalanceCents {
+		return ErrInvalidAmount
 	}
 	from.BalanceCents -= amountCents
 	to.BalanceCents += amountCents

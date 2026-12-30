@@ -3,7 +3,7 @@
   "type": "change",
   "language": "python",
   "difficulty": "medium",
-  "holdout": true,
+  "holdout": false,
   "task": "Implement `save_attachment(user, ticket_id, filename, data, tickets, records, storage) -> str` in attachments.py. It stores the file, records it and returns its storage key. `filename` is the name sent by the browser: accept only a plain file name with an allowed extension (case-insensitive) and reject anything containing a path. Files must be 1 to MAX_BYTES bytes. Uploading the same name twice keeps both files. If storage fails, raise StorageFailed and record nothing. Use the existing exception types.",
   "tests": [
     "test_stores_file_and_record",

@@ -1,0 +1,12 @@
+{
+  "id": "zoomies-review",
+  "type": "review",
+  "language": "swift",
+  "difficulty": "hard",
+  "holdout": true,
+  "task": "Review this repository.",
+  "source": {
+    "git": "https://github.com/abylkhaiyrov/Zoomies.git",
+    "commit": "01e3af5449057dc391df120de798bfdf9408fc9d"
+  }
+}

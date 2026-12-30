@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync"
 )
 
 var (
@@ -25,6 +26,8 @@ type Repository interface {
 	Save(note Note) error
 }
 
+var mu sync.Mutex
+
 type Service struct {
 	Repo Repository
 }
@@ -41,6 +44,8 @@ func (s Service) Read(userID, noteID string) (string, error) {
 }
 
 func (s Service) Share(actorID, noteID, userID string) error {
+	mu.Lock()
+	defer mu.Unlock()
 	note, err := s.Repo.Get(noteID)
 	if err != nil {
 		return fmt.Errorf("share note %s: %w", noteID, err)

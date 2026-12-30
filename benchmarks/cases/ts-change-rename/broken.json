@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "viewer may rename",
+      "edits": [
+        {
+          "file": "projects.ts",
+          "old": "  if ((await repo.roleOf(userId, projectId)) === \"viewer\") {\n    throw new ForbiddenError(\"viewers cannot rename\");\n  }\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "name not trimmed",
+      "edits": [
+        {
+          "file": "projects.ts",
+          "old": "const trimmed = name.trim();",
+          "new": "const trimmed = name;"
+        }
+      ]
+    },
+    {
+      "name": "61 characters accepted",
+      "edits": [
+        {
+          "file": "projects.ts",
+          "old": "[...trimmed].length > MAX_NAME_LENGTH",
+          "new": "[...trimmed].length > MAX_NAME_LENGTH + 1"
+        }
+      ]
+    },
+    {
+      "name": "own name counts as a conflict",
+      "edits": [
+        {
+          "file": "projects.ts",
+          "old": "existing && existing.id !== project.id",
+          "new": "existing"
+        }
+      ]
+    },
+    {
+      "name": "wrong scope for uniqueness",
+      "edits": [
+        {
+          "file": "projects.ts",
+          "old": "findByName(project.workspaceId, trimmed)",
+          "new": "findByName(project.id, trimmed)"
+        }
+      ]
+    }
+  ]
+}

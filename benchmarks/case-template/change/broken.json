@@ -1,0 +1,24 @@
+{
+  "versions": [
+    {
+      "name": "accepts zero",
+      "edits": [{"file": "quantity.py", "old": "r\"[1-9][0-9]?\"", "new": "r\"[0-9][0-9]?\""}]
+    },
+    {
+      "name": "accepts three digits",
+      "edits": [{"file": "quantity.py", "old": "r\"[1-9][0-9]?\"", "new": "r\"[1-9][0-9]{0,2}\""}]
+    },
+    {
+      "name": "ignores trailing text",
+      "edits": [{"file": "quantity.py", "old": "re.fullmatch(", "new": "re.match("}]
+    },
+    {
+      "name": "accepts surrounding spaces",
+      "edits": [{"file": "quantity.py", "old": "r\"[1-9][0-9]?\", text)", "new": "r\"[1-9][0-9]?\", text.strip())"}]
+    },
+    {
+      "name": "accepts integers",
+      "edits": [{"file": "quantity.py", "old": "not isinstance(text, str) or not re.fullmatch(r\"[1-9][0-9]?\", text)", "new": "not re.fullmatch(r\"[1-9][0-9]?\", str(text))"}]
+    }
+  ]
+}

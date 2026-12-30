@@ -5,6 +5,7 @@ import statistics
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence
 
+from . import criteria
 from . import records as compact
 
 CONDITIONS = ("baseline", "skill")
@@ -32,7 +33,13 @@ def totals(records: Sequence[dict]) -> Dict[str, object]:
     change = [r for r in records if r["type"] == "change"]
     review = planted + clean
     used = [r["usage"] for r in records if r["usage"]]
+    mutated = [r["grade"]["mutants"] for r in change if "mutants" in r["grade"]]
     return {
+        "caught": sum(len(m["caught"]) for m in mutated),
+        "mutants": sum(m["total"] for m in mutated),
+        "no_tests": sum(not m["test_files"] for m in mutated),
+        "bad_suites": sum(bool(m["test_files"]) and not m["valid"] for m in mutated),
+        "suites": len(mutated),
         "runs": len(records),
         "found": sum(r["grade"]["found"] for r in planted),
         "expected": sum(r["grade"]["expected"] for r in planted),
@@ -67,6 +74,11 @@ def _summary(records: Sequence[dict]) -> str:
     def row(label: str, value) -> List[object]:
         return [label, *(value(t) if t["runs"] else None for t in columns)]
 
+    tests = [] if not any(t["suites"] for t in columns) else [
+        row("Broken versions caught by the agent's tests", lambda t: share(t["caught"], t["mutants"])),
+        row("Change runs without new tests", lambda t: share(t["no_tests"], t["suites"])),
+        row("Change runs whose tests fail on correct code", lambda t: share(t["bad_suites"], t["suites"])),
+    ]
     return _table(["Metric", *CONDITIONS], [
         row("Runs", lambda t: t["runs"]),
         row("Planted defects found", lambda t: share(t["found"], t["expected"])),
@@ -81,6 +93,7 @@ def _summary(records: Sequence[dict]) -> str:
         row("Malformed review output", lambda t: t["malformed"]),
         row("Reviews that modified files", lambda t: t["modified"]),
         row("Skill observed loading", lambda t: share(t["skill_loaded"], t["runs"])),
+        *tests,
     ])
 
 
@@ -196,6 +209,11 @@ def render(results: Path) -> str:
         ]
         if _mixed_pairs(mine):
             parts += ["", f"Warning: conditions ran under different harness code: {', '.join(_mixed_pairs(mine))}."]
+        if any("mutants" in r["grade"] for r in mine):
+            rows, passed = criteria.evaluate(mine)
+            parts += ["", "### Success criteria", "",
+                      _table(["Criterion", "Cases", "baseline", "skill", "Result"], rows), "",
+                      f"Benefit: {'yes' if passed else 'no'}."]
         for label, holdout in (("Development cases", False), ("Holdout cases", True)):
             group = [r for r in mine if r["holdout"] is holdout]
             if group:

@@ -5,8 +5,8 @@ import tempfile
 from pathlib import Path
 from typing import List, Sequence, Tuple
 
-from . import grading, process, sandbox
-from .cases import Case, files_in, hygiene_problems
+from . import grading, process, sandbox, sources
+from .cases import Case, check_location, files_in, hygiene_problems
 from .toolchains import Toolchains, run_env
 
 _NEEDS = {"python": ("python",), "typescript": ("node",), "go": ("go",), "java": ("javac", "java")}
@@ -61,6 +61,38 @@ def _check_case(case: Case, tools: Toolchains, scratch: Path) -> List[str]:
     missing = sorted(set(case.tests) - set(solved["passed"]))
     if missing:
         problems.append(f"{case.id}: the reference solution fails {', '.join(missing)}:\n{solved['output']}")
+    if case.mutants and not problems:
+        problems += _check_mutants(case, tools, scratch, hidden)
+    return problems
+
+
+def _check_mutants(case: Case, tools: Toolchains, scratch: Path, hidden) -> List[str]:
+    """A broken version must compile, slip past the tests the agent starts with, and fail the hidden tests."""
+    problems = []
+    for number, version in enumerate((None, *case.mutants)):
+        tree = scratch / f"v{number}"
+        tmp = scratch / f"v{number}-tmp"
+        tmp.mkdir()
+        grading.solved_tree(case, tree)
+        label = f"broken version {version['name']}" if version else "reference solution"
+        if version:
+            grading.break_tree(case.id, version, tree)
+        for command in _checks(case, tree, tools):
+            result = process.run(command, tree, run_env(tools, tmp), 180)
+            if result.exit_code != 0:
+                problems.append(f"{case.id}: {label}: does not compile or fails the starting tests:\n"
+                                f"{result.stdout}{result.stderr}"[:2000])
+                break
+        if version:
+            changed = scratch / f"c{number}"
+            for source in files_in(tree):
+                relative = source.relative_to(tree)
+                if not grading.TEST_FILE.search(relative.as_posix()) and "_out" not in relative.parts:
+                    (changed / relative).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, changed / relative)
+            outcome = hidden(changed, f"h{number}")
+            if len(outcome["passed"]) == outcome["total"]:
+                problems.append(f"{case.id}: {label}: the hidden tests do not notice it")
     return problems
 
 
@@ -69,6 +101,12 @@ def validate(cases: Sequence[Case], tools: Toolchains, require_tools: bool) -> T
     skipped: List[str] = []
     for case in cases:
         problems += hygiene_problems(case)
+        if case.source:
+            sources.fetch(case)
+            for defect in case.defects:
+                for location in defect["locations"]:
+                    check_location(case.path, location, case.workspace)
+            continue
         missing = [name for name in _NEEDS[case.language] if name not in tools.binaries]
         if missing:
             message = f"{case.id}: not executed, missing {', '.join(missing)}"
