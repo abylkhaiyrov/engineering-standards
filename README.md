@@ -24,7 +24,7 @@ It installs to `~/.claude/skills` (or under `$CLAUDE_CONFIG_DIR`) and `~/.agents
 
 **The skill did not improve any measured result, and it cost more tokens and time. The quality of the tests the agents wrote was not measured.**
 
-With Claude Code it did slightly worse. In all three runs of one upload task it checked file content, which the task did not ask for, and failed one hidden test. It also raised three findings on a clean case, against none without it.
+With Claude Code it did slightly worse. In all three runs of one upload task it checked file content and failed one hidden test: it uploads `Report.PDF` with content that is not a PDF. The skill rejected the file under its rule to check upload content; the task specified only the name and the size. It also raised three findings on a clean case, against none without it.
 
 Each case ran with and without the skill on the same agent, model and task.
 
@@ -58,6 +58,7 @@ Read this with its limits:
 - A small sample, no statistical significance. The cases were written by one author with AI assistance.
 - Without the skill, both agents already found every planted defect and passed every hidden test, so these cases could not show a gain there.
 - One clean Go case drew almost all findings on clean cases. A [review by hand](benchmarks/results/full/clean-review.md) confirmed none of the counted ones as a defect.
+- Claude Code's time on change tasks includes one run that hit the 600-second timeout. Without that run it is 37 -> 60 seconds (+62%).
 - Shell here-documents failed in Claude Code's sandbox. This may have inflated cost more with the skill, because with it the agent writes more tests. Codex rarely hit the failure, and its cost rose too.
 
 [Full report](benchmarks/results/full/report.md) · [result of every run](benchmarks/results/full/runs.jsonl) · [method and limitations](benchmarks/README.md)
