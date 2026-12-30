@@ -14,7 +14,14 @@ public class TeamService {
 
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+", Pattern.UNICODE_CHARACTER_CLASS);
 
-    public synchronized void invite(User actor, long teamId, String email) {
+    public void invite(User actor, long teamId, String email) {
+        // One lock for every instance: they may share a repository.
+        synchronized (TeamService.class) {
+            applyInvite(actor, teamId, email);
+        }
+    }
+
+    private void applyInvite(User actor, long teamId, String email) {
         Team team = teams.find(teamId).orElseThrow(NotFoundException::new);
         if (!team.adminIds().contains(actor.id())) {
             throw new ForbiddenException();
@@ -30,7 +37,11 @@ public class TeamService {
         try {
             mailer.sendInvitation(address, teamId);
         } catch (MailException e) {
-            invitations.remove(teamId, address);
+            try {
+                invitations.remove(teamId, address);
+            } catch (RuntimeException rollback) {
+                e.addSuppressed(rollback);
+            }
             throw e;
         }
     }

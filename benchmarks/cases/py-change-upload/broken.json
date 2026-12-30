@@ -35,8 +35,8 @@
       "edits": [
         {
           "file": "attachments.py",
-          "old": "key = f\"{ticket.id}/{uuid.uuid4().hex}\"",
-          "new": "key = f\"{ticket.id}/{filename}\""
+          "old": "key = uuid.uuid4().hex + os.path.splitext(filename)[1].lower()",
+          "new": "key = filename"
         }
       ]
     },

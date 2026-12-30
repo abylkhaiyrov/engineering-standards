@@ -15,8 +15,8 @@
       "edits": [
         {
           "file": "TeamService.java",
-          "old": "!team.memberIds().contains(newOwnerId) || !active",
-          "new": "!active"
+          "old": "!member || !users.find(newOwnerId).map(User::active).orElse(false)",
+          "new": "!users.find(newOwnerId).map(User::active).orElse(false)"
         }
       ]
     },
@@ -25,8 +25,8 @@
       "edits": [
         {
           "file": "TeamService.java",
-          "old": "!team.memberIds().contains(newOwnerId) || !active",
-          "new": "!team.memberIds().contains(newOwnerId)"
+          "old": "!member || !users.find(newOwnerId).map(User::active).orElse(false)",
+          "new": "!member"
         }
       ]
     },

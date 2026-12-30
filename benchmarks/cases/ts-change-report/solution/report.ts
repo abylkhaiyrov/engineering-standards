@@ -37,7 +37,7 @@ export async function fetchReport(client: ReportClient, user: User, month: strin
   if (!user.roles.includes("finance")) {
     throw new ForbiddenError("finance role required");
   }
-  if (!MONTH.test(month)) {
+  if (typeof month !== "string" || !MONTH.test(month)) {
     throw new ValidationError("month must be YYYY-MM");
   }
   for (let attempt = 1; ; attempt++) {

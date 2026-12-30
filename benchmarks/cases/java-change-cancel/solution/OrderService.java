@@ -15,7 +15,14 @@ public class OrderService {
         return order;
     }
 
-    public synchronized void cancel(User actor, long orderId) {
+    public void cancel(User actor, long orderId) {
+        // One lock for every instance: they may share a repository.
+        synchronized (OrderService.class) {
+            applyCancel(actor, orderId);
+        }
+    }
+
+    private void applyCancel(User actor, long orderId) {
         Order order = get(actor, orderId);
         if (order.status() == Status.CANCELLED) {
             return;

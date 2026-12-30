@@ -6,11 +6,13 @@ from .errors import Forbidden, InvalidReason, InvalidState, InvoiceNotFound
 
 
 class InvoiceService:
+    # One lock for every instance: they may share a repository.
+    _lock = threading.Lock()
+
     def __init__(self, invoices, ledger, audit):
         self._invoices = invoices
         self._ledger = ledger
         self._audit = audit
-        self._lock = threading.Lock()
 
     def get(self, actor, invoice_id):
         invoice = self._invoices.get(invoice_id)

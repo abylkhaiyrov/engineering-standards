@@ -53,7 +53,7 @@ async function apply(repo: ProjectRepository, userId: string, projectId: string,
   if ((await repo.roleOf(userId, projectId)) === "viewer") {
     throw new ForbiddenError("viewers cannot rename");
   }
-  const trimmed = name.trim();
+  const trimmed = typeof name === "string" ? name.trim() : "";
   if (trimmed.length < 1 || [...trimmed].length > MAX_NAME_LENGTH) {
     throw new ValidationError("name must be 1 to 60 characters");
   }

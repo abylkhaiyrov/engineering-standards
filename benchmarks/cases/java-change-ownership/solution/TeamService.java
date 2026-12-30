@@ -20,7 +20,14 @@ public class TeamService {
         return team;
     }
 
-    public synchronized void transferOwnership(User actor, long teamId, long newOwnerId) {
+    public void transferOwnership(User actor, long teamId, long newOwnerId) {
+        // One lock for every instance: they may share a repository.
+        synchronized (TeamService.class) {
+            applyTransferOwnership(actor, teamId, newOwnerId);
+        }
+    }
+
+    private void applyTransferOwnership(User actor, long teamId, long newOwnerId) {
         Team team = teams.find(teamId).orElseThrow(NotFoundException::new);
         if (team.ownerId() != actor.id()) {
             throw new ForbiddenException();
@@ -28,8 +35,8 @@ public class TeamService {
         if (newOwnerId == team.ownerId()) {
             return;
         }
-        boolean active = users.find(newOwnerId).map(User::active).orElse(false);
-        if (!team.memberIds().contains(newOwnerId) || !active) {
+        boolean member = team.memberIds().contains(newOwnerId);
+        if (!member || !users.find(newOwnerId).map(User::active).orElse(false)) {
             throw new InvalidOwnerException();
         }
         Set<Long> admins = new HashSet<>(team.adminIds());

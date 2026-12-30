@@ -7,12 +7,14 @@ _REFUNDERS = frozenset({"support", "finance"})
 
 
 class PaymentService:
+    # One lock for every instance: they may share a repository.
+    _lock = threading.Lock()
+
     def __init__(self, payments, refunds, gateway, audit):
         self._payments = payments
         self._refunds = refunds
         self._gateway = gateway
         self._audit = audit
-        self._lock = threading.Lock()
 
     def get(self, actor, payment_id):
         payment = self._payments.get(payment_id)

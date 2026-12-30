@@ -175,3 +175,4 @@ Affected cases are rerun in every condition. The changes dated before the full r
 | 2026-12-30 | `java-change-ownership`: the task says the new owner leaves the admin list; reference and one hidden test match | pilot: the reference kept them, all six agent solutions removed them |
 | 2026-12-30 | Unstated choices of the reference written into all 13 change cases; added the `tests-prompt` condition and `--once` | [case audit](v2/case-audit.md), before the second freeze |
 | 2026-12-30 | Four more gaps closed in `go-change-transfer`, `py-change-upload`, `java-change-invite` and `ts-change-roles` | independent solutions compared with the references |
+| 2026-12-30 | Reference solutions of 8 change cases accept more correct tests; tasks and workspaces unchanged | verification run and all saved test suites, [case audit](v2/case-audit.md), before the third freeze |

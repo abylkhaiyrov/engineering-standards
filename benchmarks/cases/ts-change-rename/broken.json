@@ -15,8 +15,8 @@
       "edits": [
         {
           "file": "projects.ts",
-          "old": "const trimmed = name.trim();",
-          "new": "const trimmed = name;"
+          "old": "const trimmed = typeof name === \"string\" ? name.trim() : \"\";",
+          "new": "const trimmed = typeof name === \"string\" ? name : \"\";"
         }
       ]
     },

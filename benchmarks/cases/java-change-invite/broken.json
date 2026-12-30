@@ -45,7 +45,7 @@
       "edits": [
         {
           "file": "TeamService.java",
-          "old": "            invitations.remove(teamId, address);\n",
+          "old": "                invitations.remove(teamId, address);\n",
           "new": ""
         }
       ]

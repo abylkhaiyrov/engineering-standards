@@ -36,4 +36,22 @@ Done before the full run. The pilot showed that `java-change-ownership` depended
 | `ts-change-report` | order; `client.get` has its own timeout | |
 | `ts-change-roles` | order; concurrency | "the owner rule" could mean either of two rules: reworded, same behavior |
 
-A choice that no reader and no solution touched can still be open. No run made before these fixes is used in the comparison.
+## Verification run and saved test suites
+
+After the second freeze, one run of `java-change-ownership` in each condition on each agent was made to check the case. All six passed the hidden tests, but two Codex suites, one with the skill and one with `tests-prompt`, failed on the reference. The audit above had missed two flaws in it: its lock covered only one service instance, and it looked up the account of someone who was not a member.
+
+The audit had checked too few correct tests, so all saved agent-written suites for change cases, from v0.1, v0.2 pilot and these checks, were then run against the references (no model calls). 18 of 99 failed. Where the reference was at fault it was fixed, together with the same pattern in other cases. Tasks and workspaces did not change, so what agents see did not change either.
+
+| Reference flaw | Cases |
+|---|---|
+| lock covered one service instance | `java-change-cancel`, `java-change-invite`, `java-change-ownership`, `py-change-refund`, `py-change-void` |
+| account looked up for a non-member | `java-change-ownership` |
+| `MailException` lost if the rollback failed too | `java-change-invite` |
+| storage key with a slash, without the extension | `py-change-upload` |
+| input of the wrong type was not a `ValidationError` or `InvalidAttachment` | `ts-change-rename`, `ts-change-report`, `py-change-upload` |
+
+10 suites still fail, and none of that is a reference flaw: 8 test behavior that nobody asked for (content checks of attachments, retry delays, a second timeout), and 2 predate a statement that now settles the point.
+
+The six suites of the verification run were then graded again, and the benchmark was frozen a third time.
+
+A choice that no reader, solution or saved test touched can still be open. No run made before these fixes is used in the comparison.
