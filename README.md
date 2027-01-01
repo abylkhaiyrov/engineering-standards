@@ -48,6 +48,8 @@ Every change run passed every hidden test. No run timed out. Median time of a ch
 Read this with its limits:
 
 - A small sample, no statistical significance.
+- The cases were written by one author with AI assistance, knowing what the skill asks for. That can favour the skill.
+- Findings were checked by hand with AI assistance, by a model from the same family as one of the agents under test.
 - No Codex run could write to its temporary folder. Without the 15 runs where a command failed because of it, the verdict is the same. [Details](benchmarks/README.md#codex-temporary-folder).
 - The run was graded twice. The grader frozen before the run gave Codex 130 against 128, which would have confirmed the effect. It had flaws; the fixes, made after the scores were seen, gave 150 against 163. [Every difference and its cause](benchmarks/v2/case-audit.md#after-the-full-run).
 - 17 suites still fail on the reference solution and count as catching nothing, some through the benchmark's own flaws. With alternative references for three tasks, Codex is 175 (skill) against 178: the same verdict, by a margin that does not tell the two apart.
