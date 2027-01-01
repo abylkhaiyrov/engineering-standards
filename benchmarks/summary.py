@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrite the results block of the README from the raw records of a benchmark run."""
+"""Rewrite the results block of v0.1.md from the raw records of that benchmark run."""
 from __future__ import annotations
 
 import sys
@@ -10,7 +10,7 @@ sys.path.insert(0, str(BENCHMARKS))
 
 from bench import records, report  # noqa: E402
 
-README = BENCHMARKS.parent / "README.md"
+PAGE = BENCHMARKS / "v0.1.md"
 RESULTS = BENCHMARKS / "results/full"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 NAMES = {"claude": "Claude Code", "codex": "Codex"}
@@ -75,11 +75,11 @@ def block(results: Path) -> str:
     ])
 
 
-def render(readme: str, results: Path) -> str:
-    before, rest = readme.split(START)
+def render(page: str, results: Path) -> str:
+    before, rest = page.split(START)
     _, after = rest.split(END)
     return f"{before}{START}\n{block(results)}\n{END}{after}"
 
 
 if __name__ == "__main__":
-    README.write_text(render(README.read_text(encoding="utf-8"), RESULTS), encoding="utf-8")
+    PAGE.write_text(render(PAGE.read_text(encoding="utf-8"), RESULTS), encoding="utf-8")

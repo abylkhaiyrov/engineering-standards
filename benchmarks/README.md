@@ -32,7 +32,7 @@ python3 -m unittest discover -s benchmarks/tests
 python3 benchmarks/run.py run --agent claude --out NAME --runs 3
 python3 benchmarks/run.py run --agent codex --out NAME --runs 3
 python3 benchmarks/run.py report --out NAME    # writes runs.jsonl and report.md
-python3 benchmarks/summary.py                  # table in the main README, from results/full
+python3 benchmarks/summary.py                  # table in v0.1.md, from results/full
 ```
 
 | Option | Effect |
@@ -114,6 +114,24 @@ A second rule, for each agent, so that asking for tests is not mistaken for the 
 The run was graded twice. The [frozen grading](results/v2-frozen-grading/report.md) used the grader frozen before the run. Suites that failed on correct code showed flaws in the grader and the references, so the saved runs were regraded with commit `67afda9`, without new model calls. `results/v2` holds that grading; the harness digest in its records names the code that ran the agents, not the code that graded them. [Every difference and its cause](v2/case-audit.md#after-the-full-run).
 
 At subscription limits the run paused. 21 records were superseded and rerun, 18 of them failed; they are not counted.
+
+### Codex temporary folder
+
+The Codex configuration of the full run denied `:tmpdir`, so no Codex run, in any condition, could write to its temporary folder. This was found after the run and reproduced with `codex sandbox`. A shell here-document failed visibly in 15 of the runs:
+
+| | baseline | tests-prompt | skill |
+|---|---|---|---|
+| Runs with a visible failure | 8 | 4 | 3 |
+
+Broken versions caught by Codex on the change cases:
+
+| | baseline | tests-prompt | skill |
+|---|---|---|---|
+| All runs (the result) | 51/195 (26%) | 163/195 (84%) | 150/195 (77%) |
+| Without the 15 runs | 41/155 (26%) | 148/175 (85%) | 145/180 (81%) |
+| Without their 12 case rounds, in every condition | 27/135 (20%) | 109/135 (81%) | 100/135 (74%) |
+
+The second row compares different sets of runs, the third the same ones. The skill stays below tests-prompt in all three, so the verdict does not change. Under the frozen grading it stays ahead of tests-prompt in all three, as before. The harness here is as it ran.
 
 ## v0.1 run
 
