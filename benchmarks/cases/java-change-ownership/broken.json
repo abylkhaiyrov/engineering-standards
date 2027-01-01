@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "platform admin may transfer",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "if (team.ownerId() != actor.id()) {",
+          "new": "if (team.ownerId() != actor.id() && !actor.admin()) {"
+        }
+      ]
+    },
+    {
+      "name": "outsider can become owner",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "!member || !users.find(newOwnerId).map(User::active).orElse(false)",
+          "new": "!users.find(newOwnerId).map(User::active).orElse(false)"
+        }
+      ]
+    },
+    {
+      "name": "deactivated user can become owner",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "!member || !users.find(newOwnerId).map(User::active).orElse(false)",
+          "new": "!member"
+        }
+      ]
+    },
+    {
+      "name": "previous owner not kept as admin",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "        admins.add(team.ownerId());\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "notified before saving",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "        teams.save(new Team(team.id(), newOwnerId, admins, team.memberIds()));\n        notifier.ownershipReceived(newOwnerId, teamId);\n",
+          "new": "        notifier.ownershipReceived(newOwnerId, teamId);\n        teams.save(new Team(team.id(), newOwnerId, admins, team.memberIds()));\n"
+        }
+      ]
+    }
+  ]
+}

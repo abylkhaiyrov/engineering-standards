@@ -32,6 +32,26 @@ class GradingSandboxTest(unittest.TestCase):
             result.stderr,
         )
 
+    def test_loopback_only_on_request(self):
+        probe = (
+            "import socket\n"
+            "def attempt(label, action):\n"
+            "    try:\n        action(); print(label, 'allowed')\n"
+            "    except OSError:\n        print(label, 'denied')\n"
+            "def serve():\n"
+            "    server = socket.create_server(('127.0.0.1', 0))\n"
+            "    socket.create_connection(server.getsockname(), timeout=3)\n"
+            "attempt('loopback', serve)\n"
+            "attempt('network', lambda: socket.create_connection(('1.1.1.1', 443), timeout=3))\n"
+        )
+        with tempfile.TemporaryDirectory() as inside:
+            inside = Path(inside).resolve()
+            for loopback, expected in ((False, "denied"), (True, "allowed")):
+                command = sandbox.wrap([sys.executable, "-I", "-c", probe], inside, [sys.base_prefix], loopback)
+                result = process.run(command, inside, {}, 30)
+                self.assertEqual(
+                    result.stdout.split("\n")[:2], [f"loopback {expected}", "network denied"], result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

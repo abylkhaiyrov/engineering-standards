@@ -54,11 +54,36 @@ class RunnerEndToEndTest(unittest.TestCase):
             self.assertEqual((meta["status"], meta["changed"], meta["skill_loaded"]),
                              ("completed", ["app.py"], condition == "skill"))
         self.assertEqual({self.record(f"planted/{c}-1")["order"] for c in ("baseline", "skill")}, {1, 2})
+        prompted = self.record("double/tests-prompt-1")
+        self.assertEqual((prompted["status"], prompted["skill_loaded"]), ("completed", False))
+        self.assertFalse((self.root / "results/t/fake/planted/tests-prompt-1").exists())
         code, output = self.invoke("report", "--out", "t")
         report = (self.root / "results/t/report.md").read_text()
         self.assertEqual(code, 0, output)
-        for text in ("2/2 (100%)", "4/4 (100%)", "Holdout cases", "Development cases", "No statistical significance"):
+        for text in ("2/2 (100%)", "4/4 (100%)", "Holdout cases", "Development cases", "No statistical significance",
+                     "### Change cases, three conditions", "Median duration per run, s", "### Timeouts and failed runs"):
             self.assertIn(text, report)
+
+    def test_gives_each_condition_its_own_instructions(self):
+        self.fake_run("--case", "double")
+        seen = {}
+        for condition in ("baseline", "skill", "tests-prompt"):
+            first = (self.root / f"results/t/fake/double/{condition}-1/output.jsonl").read_text().splitlines()[0]
+            seen[condition] = json.loads(first)["instructions"]
+        self.assertEqual(seen["baseline"], "")
+        self.assertEqual(seen["tests-prompt"], "Write unit and end-to-end tests for every behavior change.\n")
+        self.assertIn("`engineering-standards` skill", seen["skill"])
+
+    def test_runs_a_case_named_once_in_the_first_round_only(self):
+        code, output = self.fake_run("--runs", "3", "--once", "planted")
+        self.assertEqual(code, 0, output)
+        rounds = sorted(p.parent.relative_to(self.root / "results/t/fake").as_posix()
+                        for p in (self.root / "results/t/fake").glob("p*/*/meta.json"))
+        self.assertEqual(rounds, ["planted/baseline-1", "planted/skill-1"])
+        self.assertTrue((self.root / "results/t/fake/clean/skill-3/meta.json").is_file())
+        code, output = self.fake_run("--runs", "3", "--resume")
+        self.assertIn("once", output)
+        self.assertEqual(self.fake_run("--once", "nope", out="u")[0], 2)
 
     def test_records_failures_without_dropping_them(self):
         for mode, status in (("crash", "failed"), ("timeout", "timeout")):
@@ -162,7 +187,7 @@ class RunnerEndToEndTest(unittest.TestCase):
         report_text = (results / "report.md").read_text()
         self.assertIn("holding 2 runs", report_text)
         runs = (results / "runs.jsonl").read_text()
-        self.assertEqual(len(runs.splitlines()), 8)
+        self.assertEqual(len(runs.splitlines()), 9)
         for raw in ("session_id", str(Path.home()), "rate_limit"):
             self.assertNotIn(raw, runs)
         shutil.rmtree(results / "fake")
@@ -180,7 +205,7 @@ class RunnerEndToEndTest(unittest.TestCase):
 
     def test_dry_run_executes_nothing(self):
         code, output = self.fake_run("--dry-run", "--runs", "3", "--set", "holdout")
-        self.assertEqual((code, "6 runs" in output), (0, True))
+        self.assertEqual((code, "9 runs" in output), (0, True))
         self.assertFalse((self.root / "results").exists())
 
     def test_refuses_instructions_above_the_workspace(self):

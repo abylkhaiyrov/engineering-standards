@@ -1,0 +1,2 @@
+{"id": "java-clean-stock", "type": "review", "language": "java", "difficulty": "medium", "holdout": true,
+ "task": "Review the stock reservation code in this directory."}

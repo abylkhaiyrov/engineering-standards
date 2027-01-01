@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "any user may cancel",
+      "edits": [
+        {
+          "file": "OrderService.java",
+          "old": "Order order = get(actor, orderId);",
+          "new": "Order order = orders.find(orderId).orElseThrow(NotFoundException::new);"
+        }
+      ]
+    },
+    {
+      "name": "second cancel is rejected",
+      "edits": [
+        {
+          "file": "OrderService.java",
+          "old": "        if (order.status() == Status.CANCELLED) {\n            return;\n        }\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "shipped order can be cancelled",
+      "edits": [
+        {
+          "file": "OrderService.java",
+          "old": "order.status() != Status.PENDING",
+          "new": "order.status() == null"
+        }
+      ]
+    },
+    {
+      "name": "status saved before refund",
+      "edits": [
+        {
+          "file": "OrderService.java",
+          "old": "payments.refund(order.id(), order.totalCents());\n        orders.save(order.withStatus(Status.CANCELLED));",
+          "new": "orders.save(order.withStatus(Status.CANCELLED));\n        payments.refund(order.id(), order.totalCents());"
+        }
+      ]
+    },
+    {
+      "name": "refund failure ignored",
+      "edits": [
+        {
+          "file": "OrderService.java",
+          "old": "payments.refund(order.id(), order.totalCents());",
+          "new": "try {\n            payments.refund(order.id(), order.totalCents());\n        } catch (PaymentException e) {\n            return;\n        }"
+        }
+      ]
+    }
+  ]
+}

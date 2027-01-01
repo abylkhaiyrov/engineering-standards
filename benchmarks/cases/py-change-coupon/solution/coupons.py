@@ -40,7 +40,7 @@ class Coupon:
 
 
 def redeem(code: str, user_id: str, total_cents: int, repo, now: datetime) -> int:
-    if not isinstance(total_cents, int) or total_cents < 0:
+    if type(total_cents) is not int or total_cents < 0:
         raise InvalidTotal(total_cents)
     coupon = repo.find(code)
     if coupon is None:

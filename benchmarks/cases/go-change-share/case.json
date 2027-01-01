@@ -4,7 +4,7 @@
   "language": "go",
   "difficulty": "easy",
   "holdout": false,
-  "task": "Add `func (s Service) Share(actorID, noteID, userID string) error` so a note's owner can give another user read access. Only the owner may share a note (ErrForbidden otherwise). An empty user id or the owner's own id is ErrInvalidUser. Sharing with a user who already has access succeeds and changes nothing. Repository errors must stay detectable with errors.Is, and if saving fails the stored note must be unchanged.",
+  "task": "Add `func (s Service) Share(actorID, noteID, userID string) error` so a note's owner can give another user read access. Only the owner may share a note (ErrForbidden otherwise). An empty user id or the owner's own id is ErrInvalidUser. Sharing with a user who already has access succeeds and changes nothing. Repository errors must stay detectable with errors.Is, and if saving fails the stored note must be unchanged. The owner is checked before the user id.",
   "tests": [
     "TestHiddenShareGrantsAccess",
     "TestHiddenShareIsRepeatable",

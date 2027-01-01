@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "anyone may call",
+      "edits": [
+        {
+          "file": "report.ts",
+          "old": "  if (!user.roles.includes(\"finance\")) {\n    throw new ForbiddenError(\"finance role required\");\n  }\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "month range not checked",
+      "edits": [
+        {
+          "file": "report.ts",
+          "old": "(0[1-9]|1[0-2])",
+          "new": "\\d{2}"
+        }
+      ]
+    },
+    {
+      "name": "client errors retried",
+      "edits": [
+        {
+          "file": "report.ts",
+          "old": "error.status >= 500",
+          "new": "error.status >= 400"
+        }
+      ]
+    },
+    {
+      "name": "four attempts",
+      "edits": [
+        {
+          "file": "report.ts",
+          "old": "attempt === MAX_ATTEMPTS",
+          "new": "attempt > MAX_ATTEMPTS"
+        }
+      ]
+    },
+    {
+      "name": "cause dropped",
+      "edits": [
+        {
+          "file": "report.ts",
+          "old": "{ cause: error }",
+          "new": "{}"
+        }
+      ]
+    }
+  ]
+}

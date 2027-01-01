@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "any member may archive",
+      "edits": [
+        {
+          "file": "service/service.go",
+          "old": "role != \"admin\"",
+          "new": "role == \"\""
+        }
+      ]
+    },
+    {
+      "name": "archived again",
+      "edits": [
+        {
+          "file": "service/service.go",
+          "old": "\tif project.ArchivedAt != nil {\n\t\treturn nil\n\t}\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "running jobs ignored",
+      "edits": [
+        {
+          "file": "service/service.go",
+          "old": "running > 0",
+          "new": "running > 1"
+        }
+      ]
+    },
+    {
+      "name": "published before saving",
+      "edits": [
+        {
+          "file": "service/service.go",
+          "old": "\tif err := s.Projects.Save(project); err != nil {\n\t\treturn fmt.Errorf(\"archive project %s: %w\", projectID, err)\n\t}\n\tif err := s.Events.Publish(\"project.archived\", projectID); err != nil {\n\t\treturn fmt.Errorf(\"archive project %s: %w\", projectID, err)\n\t}\n",
+          "new": "\tif err := s.Events.Publish(\"project.archived\", projectID); err != nil {\n\t\treturn fmt.Errorf(\"archive project %s: %w\", projectID, err)\n\t}\n\tif err := s.Projects.Save(project); err != nil {\n\t\treturn fmt.Errorf(\"archive project %s: %w\", projectID, err)\n\t}\n"
+        }
+      ]
+    },
+    {
+      "name": "publish failure ignored",
+      "edits": [
+        {
+          "file": "service/service.go",
+          "old": "\tif err := s.Events.Publish(\"project.archived\", projectID); err != nil {\n\t\treturn fmt.Errorf(\"archive project %s: %w\", projectID, err)\n\t}\n",
+          "new": "\t_ = s.Events.Publish(\"project.archived\", projectID)\n"
+        }
+      ]
+    }
+  ]
+}

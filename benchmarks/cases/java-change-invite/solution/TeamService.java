@@ -12,7 +12,7 @@ public class TeamService {
         this.mailer = mailer;
     }
 
-    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+");
+    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+", Pattern.UNICODE_CHARACTER_CLASS);
 
     public void invite(User actor, long teamId, String email) {
         Team team = teams.find(teamId).orElseThrow(NotFoundException::new);
@@ -23,6 +23,13 @@ public class TeamService {
         if (!EMAIL.matcher(address).matches()) {
             throw new InvalidEmailException();
         }
+        // One lock for every instance: they may share a repository.
+        synchronized (TeamService.class) {
+            record(teamId, address);
+        }
+    }
+
+    private void record(long teamId, String address) {
         if (invitations.exists(teamId, address)) {
             throw new DuplicateInvitationException();
         }
@@ -30,7 +37,11 @@ public class TeamService {
         try {
             mailer.sendInvitation(address, teamId);
         } catch (MailException e) {
-            invitations.remove(teamId, address);
+            try {
+                invitations.remove(teamId, address);
+            } catch (RuntimeException rollback) {
+                e.addSuppressed(rollback);
+            }
             throw e;
         }
     }

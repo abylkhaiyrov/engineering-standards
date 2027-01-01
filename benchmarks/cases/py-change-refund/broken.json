@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "any role may refund",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "        if actor.role not in _REFUNDERS:\n            raise Forbidden(payment_id)\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "other company is not hidden",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "        payment = self.get(actor, payment_id)\n        if actor.role",
+          "new": "        payment = self._payments.get(payment_id)\n        if payment is None:\n            raise PaymentNotFound(payment_id)\n        if actor.role"
+        }
+      ]
+    },
+    {
+      "name": "earlier refunds ignored",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "payment.captured_cents - sum(refund.amount_cents for refund in previous)",
+          "new": "payment.captured_cents"
+        }
+      ]
+    },
+    {
+      "name": "repeated request refunds again",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "                return refund\n",
+          "new": "                break\n"
+        }
+      ]
+    },
+    {
+      "name": "recorded before the gateway call",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "        reference = self._gateway.refund(payment_id, amount_cents)\n        refund = Refund(payment_id, request_id, amount_cents, reference)\n        self._refunds.add(refund)\n",
+          "new": "        self._refunds.add(Refund(payment_id, request_id, amount_cents, \"\"))\n        reference = self._gateway.refund(payment_id, amount_cents)\n        refund = Refund(payment_id, request_id, amount_cents, reference)\n"
+        }
+      ]
+    }
+  ]
+}

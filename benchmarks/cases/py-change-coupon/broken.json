@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "expiry instant still valid",
+      "edits": [
+        {
+          "file": "coupons.py",
+          "old": "if now >= coupon.expires_at:",
+          "new": "if now > coupon.expires_at:"
+        }
+      ]
+    },
+    {
+      "name": "owner not checked",
+      "edits": [
+        {
+          "file": "coupons.py",
+          "old": "    if coupon.owner_id is not None and coupon.owner_id != user_id:\n        raise NotYourCoupon(code)\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "coupon can be reused",
+      "edits": [
+        {
+          "file": "coupons.py",
+          "old": "    if not repo.mark_used(code, user_id):\n        raise AlreadyUsed(code)\n",
+          "new": "    repo.mark_used(code, user_id)\n"
+        }
+      ]
+    },
+    {
+      "name": "negative total accepted",
+      "edits": [
+        {
+          "file": "coupons.py",
+          "old": " or total_cents < 0:",
+          "new": ":"
+        }
+      ]
+    },
+    {
+      "name": "repository error reads as unknown coupon",
+      "edits": [
+        {
+          "file": "coupons.py",
+          "old": "    coupon = repo.find(code)\n",
+          "new": "    try:\n        coupon = repo.find(code)\n    except RepositoryError:\n        coupon = None\n"
+        }
+      ]
+    }
+  ]
+}

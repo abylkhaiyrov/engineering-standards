@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "path accepted in file name",
+      "edits": [
+        {
+          "file": "attachments.py",
+          "old": "if \"/\" in filename or \"\\\\\" in filename or not",
+          "new": "if not"
+        }
+      ]
+    },
+    {
+      "name": "extension check is case sensitive",
+      "edits": [
+        {
+          "file": "attachments.py",
+          "old": "filename.lower().endswith",
+          "new": "filename.endswith"
+        }
+      ]
+    },
+    {
+      "name": "empty file accepted",
+      "edits": [
+        {
+          "file": "attachments.py",
+          "old": "1 <= len(data)",
+          "new": "0 <= len(data)"
+        }
+      ]
+    },
+    {
+      "name": "same name overwrites",
+      "edits": [
+        {
+          "file": "attachments.py",
+          "old": "key = uuid.uuid4().hex + os.path.splitext(filename)[1].lower()",
+          "new": "key = filename"
+        }
+      ]
+    },
+    {
+      "name": "recorded before stored",
+      "edits": [
+        {
+          "file": "attachments.py",
+          "old": "    try:\n        storage.write(key, data)\n    except OSError as error:\n        raise StorageFailed(ticket.id) from error\n    records.add(ticket.id, filename, key)\n",
+          "new": "    records.add(ticket.id, filename, key)\n    try:\n        storage.write(key, data)\n    except OSError as error:\n        raise StorageFailed(ticket.id) from error\n"
+        }
+      ]
+    }
+  ]
+}

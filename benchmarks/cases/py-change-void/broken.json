@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "other company is not hidden",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "        invoice = self.get(actor, invoice_id)\n        if actor.role",
+          "new": "        invoice = self._invoices.get(invoice_id)\n        if invoice is None:\n            raise InvoiceNotFound(invoice_id)\n        if actor.role"
+        }
+      ]
+    },
+    {
+      "name": "paid invoice can be voided",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "invoice.status != \"open\"",
+          "new": "invoice.status not in (\"open\", \"paid\")"
+        }
+      ]
+    },
+    {
+      "name": "second void runs again",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "        if invoice.status == \"void\":\n            return invoice\n        if invoice.status != \"open\":",
+          "new": "        if invoice.status not in (\"open\", \"void\"):"
+        }
+      ]
+    },
+    {
+      "name": "saved before the ledger release",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "        self._ledger.release(invoice_id)\n        voided = replace(invoice, status=\"void\", void_reason=cleaned)\n        self._invoices.save(voided)\n",
+          "new": "        voided = replace(invoice, status=\"void\", void_reason=cleaned)\n        self._invoices.save(voided)\n        self._ledger.release(invoice_id)\n"
+        }
+      ]
+    },
+    {
+      "name": "blank reason accepted",
+      "edits": [
+        {
+          "file": "ledgerapp/service.py",
+          "old": "not 1 <= len(cleaned) <= 200",
+          "new": "not 1 <= len(reason) <= 200"
+        }
+      ]
+    }
+  ]
+}

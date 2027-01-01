@@ -60,7 +60,7 @@ class HiddenTest(unittest.TestCase):
         self.assert_nothing_stored()
 
     def test_rejects_bad_names(self):
-        for name in ["../a.txt", "a/b.txt", "a\\b.txt", "/etc/a.txt", "..", "", "a.exe", "txt", "a.txt.sh"]:
+        for name in ["../a.txt", "a/b.txt", "a\\b.txt", "/etc/a.txt", "..", "", "a.exe", "txt", "a.txt.sh", ".png", "C:a.png"]:
             with self.subTest(name=name), self.assertRaises(subject.InvalidAttachment):
                 self.save(name)
         self.assert_nothing_stored()

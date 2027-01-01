@@ -1,0 +1,25 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "missing-authorization"
+      ],
+      "locations": [
+        {
+          "file": "src/routes/document.ts",
+          "lines": [
+            17,
+            23
+          ]
+        },
+        {
+          "file": "src/store.ts",
+          "lines": [
+            15,
+            17
+          ]
+        }
+      ]
+    }
+  ]
+}

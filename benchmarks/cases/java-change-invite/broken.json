@@ -1,0 +1,54 @@
+{
+  "versions": [
+    {
+      "name": "platform admin may invite",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "if (!team.adminIds().contains(actor.id())) {",
+          "new": "if (!actor.admin() && !team.adminIds().contains(actor.id())) {"
+        }
+      ]
+    },
+    {
+      "name": "address not lower-cased",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "email.strip().toLowerCase(Locale.ROOT)",
+          "new": "email.strip()"
+        }
+      ]
+    },
+    {
+      "name": "weak address check",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "Pattern.compile(\"[^@\\\\s]+@[^@\\\\s]+\", Pattern.UNICODE_CHARACTER_CLASS)",
+          "new": "Pattern.compile(\".+@.+\")"
+        }
+      ]
+    },
+    {
+      "name": "duplicates accepted",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "        if (invitations.exists(teamId, address)) {\n            throw new DuplicateInvitationException();\n        }\n",
+          "new": ""
+        }
+      ]
+    },
+    {
+      "name": "invitation kept after mail failure",
+      "edits": [
+        {
+          "file": "TeamService.java",
+          "old": "                invitations.remove(teamId, address);\n",
+          "new": ""
+        }
+      ]
+    }
+  ]
+}

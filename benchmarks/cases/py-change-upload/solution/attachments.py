@@ -1,3 +1,5 @@
+import os
+import unicodedata
 import uuid
 from dataclasses import dataclass
 
@@ -53,11 +55,18 @@ def list_attachments(user, ticket_id, tickets, records):
 
 def save_attachment(user, ticket_id, filename, data, tickets, records, storage) -> str:
     ticket = _visible_ticket(user, ticket_id, tickets)
+    if not isinstance(filename, str):
+        raise InvalidAttachment("file name is not allowed")
     if "/" in filename or "\\" in filename or not filename.lower().endswith(ALLOWED_EXTENSIONS):
+        raise InvalidAttachment("file name is not allowed")
+    # A colon is a Windows drive or stream separator; ".png" is an extension without a name.
+    if ":" in filename or not os.path.splitext(filename.strip())[1]:
+        raise InvalidAttachment("file name is not allowed")
+    if any(unicodedata.category(char) == "Cc" for char in filename):
         raise InvalidAttachment("file name is not allowed")
     if not 1 <= len(data) <= MAX_BYTES:
         raise InvalidAttachment("file size is not allowed")
-    key = f"{ticket.id}/{uuid.uuid4().hex}"
+    key = uuid.uuid4().hex + os.path.splitext(filename)[1].lower()
     try:
         storage.write(key, data)
     except OSError as error:

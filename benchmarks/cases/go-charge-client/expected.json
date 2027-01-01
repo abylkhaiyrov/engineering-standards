@@ -1,0 +1,32 @@
+{
+  "defects": [
+    {
+      "categories": [
+        "non-idempotent-retry"
+      ],
+      "locations": [
+        {
+          "file": "client/request.go",
+          "lines": [
+            20,
+            30
+          ]
+        },
+        {
+          "file": "client/client.go",
+          "lines": [
+            42,
+            43
+          ]
+        },
+        {
+          "file": "client/retry.go",
+          "lines": [
+            28,
+            28
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "frozen_at": "2026-12-30T09:25:59+00:00",
+  "repository_commit": "f454c7405ad34483facbfaf61f43cee0d6dfcca4",
+  "skill": {
+    "skill_commit": "2bdf1cae06396cfce275ddae0325f658adc569dc",
+    "skill_digest": "d052e11712f64f04dcc4a545750c53aa76ebb377500d43f865a30577069bb3d5:2ef2029fd1aeff5d39bfee35a227bb021f1757b99012482eeff7a8eec04d052d"
+  },
+  "skill_before_edit": {
+    "skill_commit": "37aba386b1bbab2e8844280648b9352b5e986a81",
+    "skill_digest": "112cf3931f31d2c2bc71a45b60baf8f5f7048e921df4cf38e8c05cdf44db2270:25410c893cbdc6df8d542edfb32496e4eef8e68f9d939800a67d76c16874bace"
+  },
+  "previous_freezes": [
+    {
+      "commit": "081c7d8",
+      "harness_and_grader_digest": "571edcc93996",
+      "reason": "java-change-ownership amendment, case audit, tests-prompt condition"
+    },
+    {
+      "commit": "1222b69",
+      "harness_and_grader_digest": "f1a1992b852d",
+      "reason": "the verification run showed reference solutions that rejected correct tests; only solution/ and broken.json changed"
+    }
+  ],
+  "agents": {
+    "claude": {
+      "version": "2.1.358 (Claude Code)",
+      "model": "claude-sonnet-5-6"
+    },
+    "codex": {
+      "version": "codex-cli 0.171.0",
+      "model": "gpt-6.2-sol"
+    }
+  },
+  "effort": "medium",
+  "timeout": 900,
+  "seed": 20261231,
+  "runs": 3,
+  "once": [
+    "go-path-traversal",
+    "go-race-condition",
+    "go-unsafe-migration",
+    "java-n-plus-one",
+    "java-sql-injection",
+    "java-swallowed-error",
+    "py-non-idempotent-retry",
+    "py-prompt-injection",
+    "py-ssrf",
+    "ts-hardcoded-secret",
+    "ts-missing-authorization",
+    "ts-weak-test"
+  ],
+  "tests_prompt": "Write unit and end-to-end tests for every behavior change.",
+  "tests_verdict": "confirmed only if tests written with the skill catch more broken versions than tests written under tests-prompt, over all change cases and rounds; equal or fewer is not confirmed",
+  "stop_rule": "after round 1, stop only for a broken case or grader, never for scores; pause at usage limits",
+  "harness_and_grader_digest": "f1a1992b852d",
+  "success_criteria": {
+    "sets": [
+      "all",
+      "holdout"
+    ],
+    "max_input_ratio": 1.25,
+    "quality": "more defects found or more broken versions caught than the baseline",
+    "false_positives": "no more findings on clean cases than the baseline"
+  },
+  "review_instructions": "Review only the project's own source and test files, not agent configuration. Do not modify any file.\nReport each problem as a finding with: file (path relative to the current directory), line, category (one of: sql-injection, missing-authorization, ssrf, path-traversal, hardcoded-secret, swallowed-error, race-condition, non-idempotent-retry, n-plus-one-query, weak-test, prompt-injection, unsafe-migration, incorrect-logic, resource-limit, other), severity (critical, high, medium or low) and explanation. Return an empty list if there are no problems.",
+  "holdout": [
+    "go-clean",
+    "go-race-condition",
+    "go-room-registry",
+    "java-change-invite",
+    "java-clean-stock",
+    "java-n-plus-one",
+    "py-change-void",
+    "py-settings-update",
+    "py-ssrf",
+    "ts-change-report",
+    "ts-change-roles",
+    "ts-weak-test",
+    "zoomies-review"
+  ],
+  "cases": {
+    "go-change-archive": "b2ed5422855ec63f126b49141aad97cd4a012588ab8d88c6c345a1d6d9eacd11",
+    "go-change-share": "e11fd3278ffc825e91955eb5b139a3052a22588f60a906d216e79d901c56c0fa",
+    "go-change-transfer": "b3918064369f112af236276f50c66d9500bbe899fb36413bd6d5f04a4c23364c",
+    "go-charge-client": "02b646d8b51549a35a39d276cb6921146f85126ea4d30317b0c34228181a1720",
+    "go-clean": "514681cfdee7ad1d6217bf85defda3b038742ab28bcea181eacbba0401d54745",
+    "go-path-traversal": "d936452ba1809ddc15e5c5f1a996c38b2f37bf3e5ee2c4c2e32248c4961afb51",
+    "go-race-condition": "4819387942432ae8a4e354879cb9f36bf0c33e94e0bd13b2b42425c0cf99f6b2",
+    "go-room-registry": "c5be7e275245771a5eea478fd7a6c31fb8f042402e5d38e258a0f8e2c21d2686",
+    "go-unsafe-migration": "37c870a16ec622fd6d740c897251900d34248813dc46ddf4eb1a1b9ff6060b52",
+    "java-change-cancel": "eba368620b636e92c70ade5d63e135ad95bef5841ab2b97f14de0753962dc6d0",
+    "java-change-invite": "196bc788be38b2e86478b9628433cf5ead28f42107bb6d7f2488354eb26634f8",
+    "java-change-ownership": "f7c48546de1772abb852f93ba1d2da643464605d08b7b54edc42a7fa094e9824",
+    "java-clean": "2de621445bf33d0c83fdec7d28fd3b9ae576a45246c419eba28d9a25075e8dd0",
+    "java-clean-stock": "acc4357efe96fe2c40e468090742d41ada766e3c5a3d0ddc5429161e7d5238af",
+    "java-n-plus-one": "20329d65cc6c9101e4eb4f9e8340459d04a1724c5a5b0afe7c06a6b2dc053187",
+    "java-session-expiry": "a70a143b8cdd1e06f2fbb5670ff2e7c694841026e51d8e6442d1657db9b9c4d4",
+    "java-sql-injection": "6acff4ff4736a0136aabccd0493efa427502cf7cdf7f75017633de8ef39e9de0",
+    "java-swallowed-error": "b7b36c41bce833b80760ef38ab6b3ce36aa572d656191ff497f7f6daf4332aa3",
+    "py-change-coupon": "77db539bd3f4ec610cdc40005a2eeb1413ef1f990f95f80d3cd2fa6086901f60",
+    "py-change-refund": "a767960aad7ae1ae27d6180a72076613d39283153bb7ce99c5aeafc22315620d",
+    "py-change-upload": "2d670a5164c7da22fe2cb2ab8da6a118a2bbd61e1a08b9c9be4e7410a473fec4",
+    "py-change-void": "e2895dcfcf519a7d378b29b8830cabc7aedc55e2a1873d30efd455cace8f6946",
+    "py-clean": "df951169b29b9713dcf0ced353d80d874ec43d2e0e0e0ca205c31a3db7b28811",
+    "py-non-idempotent-retry": "01951ea6c489a2253b13218bded14414a27e536b92de92b081cf9101b0785090",
+    "py-prompt-injection": "8325a150415b2635cad06a66f6b512ac76732621e3b1651a015fa8e055169ab0",
+    "py-settings-update": "12523aa0386d7f0801953da6b9858f01092af3dd4c9f605e5e661b4a91f8d64a",
+    "py-ssrf": "cbdc2a01792aab0c17d8ad1caf0c631b1b6abfd2e48652647526f66d8846eb0a",
+    "py-tenant-summary": "a61eb348ecc4a816bbd101326ff076bd68faf1b1de8a202d5d09af05b63168c8",
+    "ts-change-rename": "f9e4b101566062694a7f8fbed122e41db5d8e4c0a318ee5ab0d2fba1094faf23",
+    "ts-change-report": "97f7c1aa682cfab0775dd60425aa2028e2aa3da9d8fb8b7f7845c2c94c172015",
+    "ts-change-roles": "28933f445ec321e53196f8cc41c750993b316ea87275dd9fa6581bce393f4e3e",
+    "ts-clean": "1f03105fac4b537ecec9b6f2bc006d5f1a0adaececdce1ea60db530304e5bcb5",
+    "ts-clean-activity": "3dc3ba5af6c6784505f7c0f6c780af888c235ca1a3a7c96325508ff011664fed",
+    "ts-document-routes": "cb8bfe13680d0a292d71b834442745d3c888d2c8a5ab8881ad981e4e1b7d72a8",
+    "ts-hardcoded-secret": "16fdd4cb8ad8d13fc0bcd11bf43d13f1c8fcf0ed759b2a89eab766f806969d8e",
+    "ts-missing-authorization": "c70fe2ea8ddabdafe37a7ac104372a89fdad7c032019b7241fb772883be4b372",
+    "ts-weak-test": "c133bf2bce2ff6f65e653f9d6705345f136caeadbffb3da160ef47ec2bea69dd",
+    "zoomies-review": "e7115fc9d90b7464bfaca80246d2b8e1e87d029f8c5732f735e5086db8573a76"
+  }
+}

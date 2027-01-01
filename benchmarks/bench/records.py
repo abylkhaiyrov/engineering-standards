@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Dict, List
 
+from .grading import TEST_FILE
+
 FILE = "runs.jsonl"
-_TEST_FILE = re.compile(r"(^|/)(test_[^/]*\.py|[^/]*\.test\.ts|[^/]*Test\.java|[^/]*_test\.go)$")
 _KEYS = (
     "agent", "agent_version", "model", "models_reported", "effort", "seed", "case", "type", "language", "holdout",
     "clean_case", "case_digest", "condition", "run", "order", "status", "error", "started_at", "duration_s",
@@ -21,7 +21,7 @@ def _short(findings: List[dict]) -> List[dict]:
 
 def _test_lines_added(run: Path, changed: List[str], workspace: Path) -> int:
     added = 0
-    for name in filter(_TEST_FILE.search, changed):
+    for name in filter(TEST_FILE.search, changed):
         original = workspace / name
         before = len(original.read_text(encoding="utf-8").splitlines()) if original.is_file() else 0
         added += max(0, len((run / "changed" / name).read_text(encoding="utf-8").splitlines()) - before)
@@ -35,6 +35,11 @@ def _compact(meta_path: Path, superseded: str, cases_dir: Path) -> dict:
     record["superseded"] = superseded or None
     if meta["type"] == "change":
         record["grade"] = {"passed": grade["passed"], "total": grade["total"]}
+        if "mutants" in grade:
+            record["grade"]["mutants"] = {
+                "valid": grade["mutants"]["valid"], "caught": grade["mutants"]["caught"],
+                "total": grade["mutants"]["total"], "test_files": len(grade["mutants"]["test_files"]),
+            }
         record["test_lines_added"] = _test_lines_added(
             meta_path.parent, meta["changed"], cases_dir / meta["case"] / "workspace")
     else:

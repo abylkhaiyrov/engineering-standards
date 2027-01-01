@@ -5,9 +5,11 @@ import statistics
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence
 
+from . import criteria
 from . import records as compact
 
 CONDITIONS = ("baseline", "skill")
+TESTS_PROMPT = "tests-prompt"
 NOTICE = "Small sample. No statistical significance or general superiority is claimed."
 
 
@@ -32,7 +34,13 @@ def totals(records: Sequence[dict]) -> Dict[str, object]:
     change = [r for r in records if r["type"] == "change"]
     review = planted + clean
     used = [r["usage"] for r in records if r["usage"]]
+    mutated = [r["grade"]["mutants"] for r in change if "mutants" in r["grade"]]
     return {
+        "caught": sum(len(m["caught"]) for m in mutated),
+        "mutants": sum(m["total"] for m in mutated),
+        "no_tests": sum(not m["test_files"] for m in mutated),
+        "bad_suites": sum(bool(m["test_files"]) and not m["valid"] for m in mutated),
+        "suites": len(mutated),
         "runs": len(records),
         "found": sum(r["grade"]["found"] for r in planted),
         "expected": sum(r["grade"]["expected"] for r in planted),
@@ -46,6 +54,7 @@ def totals(records: Sequence[dict]) -> Dict[str, object]:
         "input": round(statistics.mean(u["input"] for u in used)) if used else None,
         "output": round(statistics.mean(u["output"] for u in used)) if used else None,
         "duration": round(statistics.mean(r["duration_s"] for r in records)) if records else None,
+        "median_duration": round(statistics.median(r["duration_s"] for r in records)) if records else None,
         "failed": sum(r["status"] == "failed" for r in records),
         "timeouts": sum(r["status"] == "timeout" for r in records),
         "invalid": sum(r["status"] == "invalid" for r in records),
@@ -67,6 +76,11 @@ def _summary(records: Sequence[dict]) -> str:
     def row(label: str, value) -> List[object]:
         return [label, *(value(t) if t["runs"] else None for t in columns)]
 
+    tests = [] if not any(t["suites"] for t in columns) else [
+        row("Broken versions caught by the agent's tests", lambda t: share(t["caught"], t["mutants"])),
+        row("Change runs without new tests", lambda t: share(t["no_tests"], t["suites"])),
+        row("Change runs whose tests fail on correct code", lambda t: share(t["bad_suites"], t["suites"])),
+    ]
     return _table(["Metric", *CONDITIONS], [
         row("Runs", lambda t: t["runs"]),
         row("Planted defects found", lambda t: share(t["found"], t["expected"])),
@@ -77,10 +91,12 @@ def _summary(records: Sequence[dict]) -> str:
         row("Mean input tokens per run", lambda t: t["input"]),
         row("Mean output tokens per run", lambda t: t["output"]),
         row("Mean duration per run, s", lambda t: t["duration"]),
+        row("Median duration per run, s", lambda t: t["median_duration"]),
         row("Failed / timed out / invalid", lambda t: f"{t['failed']} / {t['timeouts']} / {t['invalid']}"),
         row("Malformed review output", lambda t: t["malformed"]),
         row("Reviews that modified files", lambda t: t["modified"]),
         row("Skill observed loading", lambda t: share(t["skill_loaded"], t["runs"])),
+        *tests,
     ])
 
 
@@ -88,7 +104,7 @@ def _paired(records: Sequence[dict]) -> List[Dict[str, dict]]:
     """Rounds in which both conditions of a case reported token usage."""
     pairs: Dict[tuple, Dict[str, dict]] = {}
     for r in records:
-        if r["usage"]:
+        if r["usage"] and r["condition"] in CONDITIONS:
             pairs.setdefault((r["case"], r["run"]), {})[r["condition"]] = r
     return [pair for pair in pairs.values() if len(pair) == len(CONDITIONS)]
 
@@ -127,10 +143,49 @@ def _overhead(records: Sequence[dict]) -> str:
     return _table(["Cases", "Pairs", "Input tokens", "Uncached input", "Output tokens", "Seconds", "Cost, USD"], rows)
 
 
+def _three_conditions(records: Sequence[dict]) -> List[str]:
+    """Change cases in all three conditions, and the verdict on tests."""
+    change = [r for r in records if r["type"] == "change"]
+    if not any(r["condition"] == TESTS_PROMPT for r in change):
+        return []
+    names = ("baseline", TESTS_PROMPT, "skill")
+    columns = [totals([r for r in change if r["condition"] == c]) for c in names]
+
+    def row(label: str, value) -> List[object]:
+        return [label, *(value(t) if t["runs"] else None for t in columns)]
+
+    rows, confirmed = criteria.tests_verdict(change)
+    verdict = ("The skill's tests catch more broken versions than the one-line prompt: its effect on tests is confirmed."
+               if confirmed else
+               "The skill's tests do not catch more broken versions than the one-line prompt: "
+               "its effect on tests is not confirmed.")
+    return [
+        "", "### Change cases, three conditions", "",
+        _table(["Metric", *names], [
+            row("Runs", lambda t: t["runs"]),
+            row("Broken versions caught", lambda t: share(t["caught"], t["mutants"])),
+            row("Runs without new tests", lambda t: share(t["no_tests"], t["suites"])),
+            row("Runs whose tests fail on correct code", lambda t: share(t["bad_suites"], t["suites"])),
+            row("Hidden tests passed", lambda t: share(t["passed"], t["tests"])),
+            row("Mean input tokens per run", lambda t: t["input"]),
+            row("Mean output tokens per run", lambda t: t["output"]),
+            row("Median duration per run, s", lambda t: t["median_duration"]),
+            row("Timed out", lambda t: t["timeouts"]),
+        ]),
+        "", "### Verdict on tests", "",
+        _table(["Cases", "baseline", TESTS_PROMPT, "skill", "Skill against tests-prompt"], rows), "", verdict,
+    ]
+
+
+def _unfinished(records: Sequence[dict]) -> List[str]:
+    return [f"- {r['case']} {r['condition']}-{r['run']}: {r['status']} after {round(r['duration_s'])} s"
+            for r in records if r["status"] != "completed"]
+
+
 def _case_rows(records: Sequence[dict]) -> List[List[object]]:
     rows = []
     for case in sorted({r["case"] for r in records}):
-        for condition in CONDITIONS:
+        for condition in (*CONDITIONS, TESTS_PROMPT):
             group = [r for r in records if r["case"] == case and r["condition"] == condition]
             if not group:
                 continue
@@ -144,7 +199,8 @@ def _case_rows(records: Sequence[dict]) -> List[List[object]]:
                 t["false_positives"] if kind == "clean" else None,
                 t["manual"] if first["type"] == "review" else None,
                 share(t["passed"], t["tests"]) if kind == "change" else None,
-                t["input"], t["output"], t["duration"], ", ".join(statuses) or "ok",
+                share(t["caught"], t["mutants"]) if t["mutants"] else None,
+                t["input"], t["output"], t["median_duration"], ", ".join(statuses) or "ok",
             ])
     return rows
 
@@ -196,8 +252,14 @@ def render(results: Path) -> str:
         ]
         if _mixed_pairs(mine):
             parts += ["", f"Warning: conditions ran under different harness code: {', '.join(_mixed_pairs(mine))}."]
+        if any("mutants" in r["grade"] for r in mine):
+            rows, passed = criteria.evaluate(mine)
+            parts += ["", "### Success criteria", "",
+                      _table(["Criterion", "Cases", "baseline", "skill", "Result"], rows), "",
+                      f"Benefit: {'yes' if passed else 'no'}."]
+        parts += _three_conditions(mine)
         for label, holdout in (("Development cases", False), ("Holdout cases", True)):
-            group = [r for r in mine if r["holdout"] is holdout]
+            group = [r for r in mine if r["holdout"] is holdout and r["condition"] in CONDITIONS]
             if group:
                 parts += ["", f"### {label}", "", _summary(group)]
         if _paired(mine):
@@ -209,7 +271,9 @@ def render(results: Path) -> str:
             ]
         parts += ["", "### Per case", "", _table(
             ["Case", "Type", "Holdout", "Condition", "Runs", "Found", "Clean findings", "Manual", "Hidden tests",
-             "Input tok", "Output tok", "Seconds", "Status"], _case_rows(mine))]
+             "Broken caught", "Input tok", "Output tok", "Median s", "Status"], _case_rows(mine))]
+        unfinished = _unfinished(mine)
+        parts += ["", "### Timeouts and failed runs", "", *(unfinished or ["None."])]
         manual = _manual_list(mine)
         if manual:
             parts += ["", "### Findings to check by hand", "", *manual]

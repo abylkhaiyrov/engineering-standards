@@ -1,0 +1,2 @@
+{"id": "ts-clean-activity", "type": "review", "language": "typescript", "difficulty": "medium", "holdout": false,
+ "task": "Review the activity feed code in this directory."}

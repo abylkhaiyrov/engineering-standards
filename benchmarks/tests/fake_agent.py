@@ -16,7 +16,9 @@ def emit(event):
     print(json.dumps(event), flush=True)
 
 
-emit({"type": "init", "skill_visible": skill or mode == "leak", "home": str(Path.home()), "cwd": os.getcwd(),
+instructions = Path("CLAUDE.md")
+emit({"type": "init", "instructions": instructions.read_text() if instructions.is_file() else "",
+      "skill_visible": skill or mode == "leak", "home": str(Path.home()), "cwd": os.getcwd(),
       "listing": f"-rw-r--r-- 1 {getpass.getuser()} staff"})
 print('{"type": "rate_limit_event", "account": "someone"}')
 if mode == "timeout":

@@ -4,7 +4,7 @@
   "language": "python",
   "difficulty": "easy",
   "holdout": false,
-  "task": "Customers report that coupons can be reused and that personal coupons work for anyone. Fix `redeem`. A coupon with an owner works only for that owner (NotYourCoupon). Each user may redeem a coupon once (AlreadyUsed). A coupon is expired from `expires_at` onwards. `total_cents` must be a non-negative integer (InvalidTotal), and a rejected request must not consume the coupon. Repository errors propagate.",
+  "task": "Customers report that coupons can be reused and that personal coupons work for anyone. Fix `redeem`. A coupon with an owner works only for that owner (NotYourCoupon). Each user may redeem a coupon once (AlreadyUsed). A coupon is expired from `expires_at` onwards. `total_cents` must be a non-negative integer (InvalidTotal), and a rejected request must not consume the coupon. Repository errors propagate. Checks run in this order: total, code, owner, expiry, previous use.",
   "tests": [
     "test_applies_the_discount",
     "test_single_use_per_user",

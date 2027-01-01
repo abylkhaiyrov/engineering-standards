@@ -1,14 +1,8 @@
 # Testing
 
-## Required
+## Boundaries
 
-- Every behavior change ships with unit tests and new or updated end-to-end tests for each affected flow.
-- Add integration tests at real boundaries: database, queue, filesystem, external API.
-- If a test type truly does not apply, such as a docs-only change, state why. Never skip silently.
-
-## Cases
-
-Cover where relevant: success, invalid input, boundaries, permission denial, dependency failure, timeout, duplicate or concurrent requests.
+Add integration tests at real boundaries: database, queue, filesystem, external API. Cover timeouts where a call can hang.
 
 ## Quality
 
